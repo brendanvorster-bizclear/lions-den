@@ -1274,16 +1274,26 @@ const MIX = {
   });
 
   /* ---- places ---- */
-  lines('places').forEach(l => { const f = flds(l), p = { id: f[0], name: two(f[1]), t: f[2] || 'B' }; C.places[p.id] = p; C.placelist.push(p); });
+  lines('places').forEach(l => { const f = flds(l), p = { id: f[0], name: two(f[1]), t: f[2] || 'B', k: f[3] || 'T', w: f[4] || 'p' }; if (C.places[p.id]) err('places', l, 'duplicate id'); C.places[p.id] = p; C.placelist.push(p); });
   lines('pabout').forEach(l => { const f = flds(l), p = C.places[f[0]]; if (!p || !f[1]) return err('pabout', l, 'place'); p.about = two(f[1]); C.authored++; });
+  /* A place question: level | reference | place | question | wrong answers (optional).
+     Wrong answers are places of the same kind as the right one, so the kind of place never gives the answer away.
+     In the last field, letters name other kinds to use, -id leaves a place out, +id adds one and =id,id names them all. */
   lines('where').forEach(l => {
     const f = flds(l), p = C.places[f[2]]; if (!p) return err('where', l, 'place');
-    const q = two(f[3]); C.authored++;
+    const q = two(f[3]), lvl = +f[0], spec = (f[4] || '').split(/\s+/).filter(Boolean); C.authored++;
+    const kinds = spec.find(x => /^[A-Z]+$/.test(x)) || p.k, only = spec.find(x => x[0] === '='), b = C.refBook(f[1]), t = b ? (OT(b) ? 'O' : 'N') : p.t;
+    const ids = (ch, list) => { const o = new Set(); (list || spec.filter(x => x[0] === ch).map(x => x.slice(1))).forEach(id => { if (C.places[id]) o.add(C.places[id]); else err('where', l, 'unknown place ' + id); }); return o; };
+    const less = ids('-'), more = ids('+'), named = only ? ids('=', only.slice(1).split(',')) : null;
+    const c = (named ? [...named] : C.placelist.filter(x => (kinds.includes(x.k) || more.has(x)) && !less.has(x))).filter(x => x !== p);
+    if (c.length < 3) err('where', l, 'fewer than three wrong answers');
+    /* A higher level takes its wrong answers from closer by: the same part of the Bible world and the same Testament. */
+    const wt = x => 1 + (x.w === p.w ? [1, 1, 3, 6][lvl] || 1 : 0) + (x.t === t || x.t === 'B' ? (lvl >= 2 ? 2 : 1) : 0);
     put('where', {
-      id: hsh(f[3]), lvl: +f[0], sec: C.refSec(f[1]), make: () => {
-        const b = C.refBook(f[1]), t = b ? (OT(b) ? 'O' : 'N') : p.t;
-        const c = C.placelist.filter(x => x !== p && (x.t === t || x.t === 'B'));
-        return { cat: 'places', ref: f[1], q, ...opts(p.name, sample(c, 3).map(x => x.name)), teach: tOf(p) };
+      id: hsh(f[3]), lvl, sec: C.refSec(f[1]), make: () => {
+        const w = c.map(x => [x, wt(x)]), out = [];
+        while (out.length < 3 && w.length) { const x = wpick(w); out.push(x); w.splice(w.findIndex(y => y[0] === x), 1); }
+        return { cat: 'places', ref: f[1], q, ...opts(p.name, out.map(x => x.name)), teach: tOf(p) };
       }
     });
   });
@@ -1328,12 +1338,16 @@ const MIX = {
   const V = lines('verse').map(l => {
     const f = flds(l), t = two(f[3]), k = { en: (/\[(.+?)\]/.exec(t.en) || [])[1], af: (/\[(.+?)\]/.exec(t.af) || [])[1] };
     if (!k.en || !k.af || !C.refBook(f[1])) err('verse', l, 'key or ref');
-    return { lvl: +f[0], ref: f[1], tag: f[2], t, k, full: { en: t.en.replace(/[\[\]]/g, ''), af: t.af.replace(/[\[\]]/g, '') }, gap: { en: t.en.replace(/\[.+?\]/, '_____'), af: t.af.replace(/\[.+?\]/, '_____') } };
+    /* Three wrong words written for this verse. Each one fits the sentence, so only knowing the verse gives the answer. */
+    let wr = null;
+    if (f[4]) { const w = two(f[4]), en = w.en.split(';').map(x => x.trim()).filter(Boolean), af = w.af.split(';').map(x => x.trim()).filter(Boolean); wr = en.map((x, i) => ({ en: x, af: af[i] || x })); if (en.length !== 3 || af.length !== 3 || new Set([k.en, ...en].map(x => (x || '').toLowerCase())).size !== 4 || new Set([k.af, ...af].map(x => (x || '').toLowerCase())).size !== 4) err('verse', l, 'wrong words'); }
+    return { lvl: +f[0], ref: f[1], tag: f[2], wr, t, k, full: { en: t.en.replace(/[\[\]]/g, ''), af: t.af.replace(/[\[\]]/g, '') }, gap: { en: t.en.replace(/\[.+?\]/, '_____'), af: t.af.replace(/\[.+?\]/, '_____') } };
   });
   V.forEach(v => {
     const b = C.refBook(v.ref); if (!b) return; C.authored++;
     put('verse', {
       id: hsh(v.t.en), lvl: v.lvl, sec: b.sec, make: () => {
+        if (v.wr) return { cat: 'verses', ref: v.ref, hero: { t: 'verse', text: v.gap, full: v.full }, q: bi('Which word is missing?', 'Watter woord kort?'), ...opts(v.k, shuffle(v.wr)) };
         let c = uniq(V.filter(x => x !== v && x.tag === v.tag && x.k.en.toLowerCase() !== v.k.en.toLowerCase() && x.k.af.toLowerCase() !== v.k.af.toLowerCase()), x => x.k.en.toLowerCase());
         return { cat: 'verses', ref: v.ref, hero: { t: 'verse', text: v.gap, full: v.full }, q: bi('Which word is missing?', 'Watter woord kort?'), ...opts(v.k, sample(c, 3).map(x => x.k)) };
       }
@@ -1386,6 +1400,9 @@ const MIX = {
     plagues: { q: ['What was the {o} plague of Egypt?', 'Wat was die {o} plaag van Egipte?'], lv: [2, 3, 3, 3, 3, 3, 3, 3, 3, 2], t: ['Each plague showed that the Lord is greater than the gods of Egypt.', 'Elke plaag het gewys dat die Here groter is as die gode van Egipte.'] },
     creation: { q: ['What did God make on the {o} day of creation?', 'Wat het God op die {o} skeppingsdag gemaak?'], lv: [1, 2, 2, 2, 2, 2], t: ['On the seventh day God rested and made that day holy.', 'Op die sewende dag het God gerus en daardie dag heilig gemaak.'] },
     tribes: { q: ['Who was the {o} son of Jacob?', 'Wie was die {o} seun van Jakob?'], lv: [2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 2, 2], ref: 'GEN 29:32', t: ['The twelve sons of Jacob became the twelve tribes of Israel.', 'Die twaalf seuns van Jakob het die twaalf stamme van Israel geword.'] },
+    gospels: { q: ['Which is the {o} of the four Gospels?', 'Watter een is die {o} van die vier Evangelies?'], lv: [1, 2, 2, 1], t: ['The four Gospels tell the life of Jesus from four sides: Matthew, Mark, Luke and John.', 'Die vier Evangelies vertel die lewe van Jesus van vier kante af: Matteus, Markus, Lukas en Johannes.'] },
+    moses5: { q: ['Which is the {o} of the five books of Moses?', 'Watter een is die {o} van die vyf boeke van Moses?'], lv: [1, 2, 2, 2, 2], t: ['The five books of Moses open the Bible. Together they are called the Law, or the Pentateuch.', 'Die vyf boeke van Moses open die Bybel. Saam word hulle die Wet of die Pentateug genoem.'] },
+    kings3: { q: ['Who was the {o} king of all Israel?', 'Wie was die {o} koning van die hele Israel?'], lv: [1, 1, 1], t: ['Saul, David and Solomon each ruled the whole nation. After Solomon the kingdom split in two.', 'Saul, Dawid en Salomo het elkeen oor die hele volk regeer. Ná Salomo het die koninkryk in twee geskeur.'] },
     churches: { q: ['Which is the {o} of the seven churches in Revelation?', 'Watter een is die {o} van die sewe gemeentes in Openbaring?'], lv: [3, 0, 0, 0, 0, 0, 3], t: ['Jesus sent a short letter to each of the seven churches. He knew each one by its deeds.', 'Jesus het vir elkeen van die sewe gemeentes ’n kort brief gestuur. Hy het elkeen aan sy dade geken.'] }
   };
   lines('lists').forEach(l => {
@@ -1398,7 +1415,8 @@ const MIX = {
     if (L.blitz) put('list', { id: L.id, lvl: L.lvl, sec: L.sec, make: () => L });
     const od = ORD[L.id];
     if (od) L.items.forEach((it, i) => {
-      if (od.lv[i]) put('ord', { id: L.id + i, lvl: od.lv[i], sec: L.sec, make: () => ({ cat: 'facts', ref: od.ref || L.ref, q: F(od.q[0], od.q[1], { o: ORDN[i] }), ...opts(capB(it.t), sample(L.items.filter(x => x !== it), 3).map(x => capB(x.t))), teach: { x: bi(od.t[0], od.t[1]) } }) });
+      const rest = L.items.filter(x => x !== it).map(x => x.t);
+      if (od.lv[i]) put('ord', { id: L.id + i, lvl: od.lv[i], sec: L.sec, make: () => ({ cat: 'facts', ref: od.ref || L.ref, q: F(od.q[0], od.q[1], { o: ORDN[i] }), ...opts(capB(it.t), sample(rest.length >= 3 ? rest : rest.concat(L.decoys), 3).map(capB)), teach: { x: bi(od.t[0], od.t[1]) } }) });
     });
   });
 
@@ -1427,32 +1445,54 @@ const MIX = {
   const WORDY = { truep: 1, first: 1, fakep: 1 };
   const briefOn = o => (o.brief != null ? !!o.brief : !!(G.opt && G.opt.brief));
   C.isBrief = q => !q.opts || (Math.max(...q.opts.map(span)) <= 24 && span(q.q) + (q.hero && q.hero.t !== 'emoji' ? span(q.hero.text) : 0) <= 110);
-  C.next = (kind, o) => {
-    o = o || {};
-    const c = (C.pool[kind] || []).filter(e => secOK(e.sec, o.secs)); if (!c.length) return null;
-    const L = o.lvl || 2; let by = [];
-    for (const d of [0, 1, -1, 2, -2]) { by = c.filter(e => e.lvl === L + d); if (by.length) break; }
-    if (!by.length) by = c;
-    let fresh = by.filter(e => !C.seen[e.id]);
-    if (!fresh.length) { by.forEach(e => delete C.seen[e.id]); fresh = by; }
-    let e = pick(fresh), q = null;
-    /* Short reading on: look at a few unseen questions and take the first whose choices read at a glance. */
-    if (briefOn(o)) for (const c of sample(fresh, Math.min(fresh.length, 12))) { const t = c.make(o); if (C.isBrief(t)) { e = c; q = t; break; } }
-    C.seen[e.id] = 1; saveSeen();
-    if (!q) q = e.make(o);
-    if (!q.kind) q.kind = kind; q.id = e.id; q.lvl = e.lvl; q.sec = e.sec;
-    if (!q.teach && q.note && (kind === 'deep' || kind === 'tfh')) q.teach = { x: q.note, n: 1 };
+  /* Picking. An unseen question of the asked level goes first, from any kind that still has one.
+     When the whole level has been used, the half that was seen longest ago becomes new again.
+     A level with only a few questions borrows unseen ones from the nearest level before it repeats. */
+  const NEAR = { 1: [1, 2, 3], 2: [2, 1, 3], 3: [3, 2, 1] }, SMALL = 16;
+  /* A question counts as long only when it never reads short. Some read short with one set of wrong answers and long with another. */
+  const isLong = e => { if (e.nb == null) { e.nb = true; for (let i = 0; i < 6 && e.nb; i++) e.nb = !C.isBrief(e.make({ lvl: e.lvl })); } return e.nb; };
+  function renew(list) {
+    const ids = new Set(list.map(e => e.id)), old = Object.keys(C.seen).filter(id => ids.has(id));
+    old.slice(0, Math.max(1, Math.ceil(old.length / 2))).forEach(id => delete C.seen[id]);
+  }
+  function draw(kinds, o) {
+    const L = clamp(Math.round(o.lvl || 2), 1, 3), brief = briefOn(o);
+    const sets = kinds.map(x => ({ k: x[0], w: x[1], all: (C.pool[x[0]] || []).filter(e => secOK(e.sec, o.secs)) })).filter(s => s.all.length);
+    if (!sets.length) return null;
+    const fit = (e, long) => long || !brief || !isLong(e);
+    const open = (lv, long) => sets.map(s => ({ s, list: s.all.filter(e => e.lvl === lv && !C.seen[e.id] && fit(e, long)) })).filter(x => x.list.length);
+    const whole = (lv, long) => { const a = []; sets.forEach(s => s.all.forEach(e => { if ((!lv || e.lvl === lv) && fit(e, long)) a.push(e); })); return a; };
+    let from = open(L), long = !brief;
+    if (!from.length) {
+      const level = whole(L);
+      if (level.length >= SMALL) { renew(level); from = open(L); }
+      else {
+        /* A long question of the right level is better than a short one of the wrong level. */
+        if (brief) { from = open(L, 1); long = from.length > 0; }
+        if (!from.length) { const all = whole(L, 1); if (all.length >= SMALL) { renew(all); from = open(L, 1); long = true; } }
+        if (!from.length) for (const lv of NEAR[L].slice(1)) { from = open(lv); long = !brief; if (!from.length && brief) { from = open(lv, 1); long = true; } if (from.length) break; }
+        if (!from.length) { renew(whole(0, 1)); long = true; for (const lv of NEAR[L]) { from = open(lv, 1); if (from.length) break; } }
+      }
+    }
+    if (!from.length) return null;
+    const x = wpick(from.map(f => [f, f.s.w])), e = pick(x.list);
+    let q = e.make(o);
+    if (!long) { for (let i = 0; i < 12 && !C.isBrief(q); i++) q = e.make(o); if (!C.isBrief(q)) { e.nb = true; return draw(kinds, o); } }
+    delete C.seen[e.id]; C.seen[e.id] = 1; saveSeen();
+    if (!q.kind) q.kind = x.s.k; q.id = e.id; q.lvl = e.lvl; q.sec = e.sec;
+    if (!q.teach && q.note && (x.s.k === 'deep' || x.s.k === 'tfh')) q.teach = { x: q.note, n: 1 };
     return q;
-  };
+  }
+  C.next = (kind, o) => draw([[kind, 1]], o || {});
   C.nextMC = o => {
-    const b = briefOn(o);
-    if (o.cat) { const ks = CATKINDS[o.cat].filter(k => C.count(k, o.secs) && !(b && WORDY[k])); if (ks.length) return C.next(pick(ks), o); }
-    const w = MIX[o.depth || 'mix'], ks = Object.keys(w).filter(k => C.count(k, o.secs) && !(b && WORDY[k]));
-    if (!ks.length) return C.nextMC({ ...o, secs: null });
-    return C.next(wpick(ks.map(k => [k, w[k]])), o);
+    const b = briefOn(o), w = {};
+    if (o.cat) CATKINDS[o.cat].forEach(k => { w[k] = (w[k] || 0) + 1; }); else Object.assign(w, MIX[o.depth || 'mix']);
+    let ks = Object.keys(w).filter(k => !(b && WORDY[k]));
+    if (!ks.length) ks = Object.keys(w);
+    return draw(ks.map(k => [k, w[k]]), o) || (o.cat ? C.nextMC({ ...o, cat: null }) : o.secs ? C.nextMC({ ...o, secs: null }) : null);
   };
-  C.nextTF = o => C.next(C.count('tfh', o.secs) && Math.random() < .45 ? 'tfh' : (C.count('tfa', o.secs) ? 'tfa' : 'tfh'), o) || C.next('tfa', { ...o, secs: null });
-  C.nextFake = o => C.next(C.count('fakel', o.secs) && (briefOn(o) || Math.random() < .4) ? 'fakel' : (C.count('fakep', o.secs) ? 'fakep' : 'fakel'), o) || C.next('fakep', { ...o, secs: null });
+  C.nextTF = o => draw([['tfh', 45], ['tfa', 55]], o) || draw([['tfa', 1], ['tfh', 1]], { ...o, secs: null });
+  C.nextFake = o => draw(briefOn(o) ? [['fakel', 1]] : [['fakel', 40], ['fakep', 60]], o) || draw([['fakep', 1]], o) || draw([['fakel', 1], ['fakep', 1]], { ...o, secs: null });
   C.any = (kind, o) => C.next(kind, o) || C.next(kind, { ...o, secs: null });
   C.card = (pool, key) => {
     let fresh = pool.filter(c => !C.seen[key + c.t.en]);
@@ -1476,14 +1516,16 @@ function buildCons() {
   if (G.teamMode) G.cons = TEAMS.slice(0, G.teamCount).map(t => ({ id: 't' + t.id, name: t.name, emoji: t.emoji, color: t.color, members: G.players.filter(p => p.team === t.id) })).filter(c => c.members.length);
   else G.cons = G.players.map(p => ({ id: 'p' + p.id, name: pname(p), emoji: p.emoji, color: p.color, members: [p] }));
   G.cons.forEach(c => Object.assign(c, { score: 0, streak: 0, best: 0, right: 0, asked: 0, shares: 0, hard: 0, badges: [], mi: 0 }));
-  G.players.forEach(p => { p.rate = 0; p.imp = 0; });
+  G.players.forEach(p => { delete p.rate; p.imp = 0; });
   G.ptr = 0;
 }
 function groupLang() { G.turnMember = null; const s = new Set(G.players.map(p => p.lang)); if (s.size === 1) setLang([...s][0], false); else setLang(G.uiLang, true); }
 function turnLang(c) { G.turnMember = member(c); setLang(G.turnMember.lang, false); }
 function nextCons(k) { const out = []; for (let i = 0; i < k; i++) out.push(G.cons[(G.ptr++) % G.cons.length]); return out; }
-const lvlOf = (p, bump) => clamp(Math.round(p.skill + (p.rate || 0) + (bump || 0)), 1, 3);
-const groupLvl = bump => clamp(Math.round(G.players.reduce((s, p) => s + p.skill, 0) / G.players.length + (bump || 0)), 1, 3);
+/* A player stays on the level that was set for that player. Only Bible Board and Jacob's Ladder ask harder questions for more points.
+   A question for everyone uses the middle level of the group. */
+const lvlOf = p => clamp(Math.round(p.skill || 2), 1, 3);
+const groupLvl = () => clamp(Math.round(G.players.reduce((s, p) => s + (p.skill || 2), 0) / Math.max(1, G.players.length)), 1, 3);
 
 /* ---------- top bar ---------- */
 function hud(where) {
@@ -1544,7 +1586,6 @@ function badge(c, id, e, en, af) {
 }
 function tally(c, ok, q, m) {
   c.asked++;
-  if (m) m.rate = clamp((m.rate || 0) + (ok ? .25 : -.35), -.7, 1);
   if (!ok) { c.streak = 0; return; }
   c.right++; c.streak++; c.best = Math.max(c.best, c.streak);
   if (q && q.lvl === 3) c.hard++;
@@ -2410,10 +2451,10 @@ const MODES = [
   { id: 'fast', phone: 2, h: [bi("Every question goes to all the phones at the same time.", "Elke vraag gaan op dieselfde tyd na al die fone."), bi("A right answer scores from 50 to 100 points. A faster answer scores more.", "’n Regte antwoord tel van 50 tot 100 punte. ’n Vinniger antwoord tel meer."), bi("The last question counts double.", "Die laaste vraag tel dubbel.")], e: '👆', c: '#48BFE3', n: bi('Fastest Finger', 'Vinnigste Vinger'), d: bi('Everyone answers on a phone. Speed counts.', 'Almal antwoord op ’n foon. Spoed tel.'), o: ['secs', 'depth', 'brief', 'rounds', 'fasttime', 'teach'], r: [10, 15, 20] },
   { id: 'board', h: [bi("On your turn, pick a category and a value.", "Op jou beurt kies jy ’n kategorie en ’n waarde."), bi("Higher values are harder questions.", "Hoër waardes is moeiliker vrae."), bi("Some tiles hide a double, where you risk your own points. The game ends with one last wager.", "Party teëls steek ’n dubbel weg, waar jy jou eie punte waag. Die speletjie eindig met een laaste waagstuk.")], e: '🎯', c: 'var(--plum)', n: bi('Bible Board', 'Bybelbord'), d: bi('Pick a category and a value. Two tiles hide a double.', 'Kies ’n kategorie en ’n waarde. Twee teëls steek ’n dubbel weg.'), o: ['secs', 'depth', 'brief', 'board', 'timer', 'teach'] },
   { id: 'ladder', h: [bi("Each player climbs alone. Every rung is a harder question worth more.", "Elke speler klim alleen. Elke sport is ’n moeiliker vraag wat meer werd is."), bi("A wrong answer drops you to the last safe rung you passed.", "’n Verkeerde antwoord laat jou val tot op die laaste veilige sport wat jy verby is."), bi("You have three helps. After the first rung you can take your points and stop.", "Jy het drie hulpmiddels. Ná die eerste sport kan jy jou punte vat en stop.")], e: '🪜', c: 'var(--mustard)', y: 1, n: bi('Jacob’s Ladder', 'Jakobsleer'), d: bi('Climb from easy to hard. Take your points or risk the fall.', 'Klim van maklik na moeilik. Vat jou punte of waag die val.'), o: ['secs', 'depth', 'brief', 'rungs', 'selah', 'teach'] },
-  { id: 'imposter', h: [bi("Everyone looks at the secret, one at a time. One player sees only “You are the imposter”.", "Almal kyk na die geheim, een op ’n slag. Een speler sien net “Jy is die bedrieër”."), bi("Go round twice. Each player says one clue word that fits the secret without giving it away.", "Gaan twee keer rond. Elke speler sê een leidraadwoord wat by die geheim pas sonder om dit weg te gee."), bi("Then vote. A caught imposter still gets one guess at the secret.", "Stem dan. ’n Bedrieër wat gevang word, kry steeds een raaiskoot na die geheim.")], e: '🥸', c: 'var(--ink)', n: bi('Imposter', 'Bedrieër'), d: bi('Everyone knows the secret except one. Find the bluffer.', 'Almal ken die geheim behalwe een. Vang die bluffer.'), o: ['rounds', 'kinds', 'imphint', 'teach'], r: [3, 5, 8], min: 3 },
+  { id: 'imposter', hp: bi("Each player sees the secret alone, on a phone or on this screen. One player sees only “You are the imposter”.", "Elke speler sien die geheim alleen, op ’n foon of op hierdie skerm. Een speler sien net “Jy is die bedrieër”."), h: [bi("Everyone looks at the secret, one at a time. One player sees only “You are the imposter”.", "Almal kyk na die geheim, een op ’n slag. Een speler sien net “Jy is die bedrieër”."), bi("Go round twice. Each player says one clue word that fits the secret without giving it away.", "Gaan twee keer rond. Elke speler sê een leidraadwoord wat by die geheim pas sonder om dit weg te gee."), bi("Then vote. A caught imposter still gets one guess at the secret.", "Stem dan. ’n Bedrieër wat gevang word, kry steeds een raaiskoot na die geheim.")], e: '🥸', c: 'var(--ink)', n: bi('Imposter', 'Bedrieër'), d: bi('Everyone knows the secret except one. Find the bluffer.', 'Almal ken die geheim behalwe een. Vang die bluffer.'), o: ['rounds', 'kinds', 'imphint', 'teach'], r: [3, 5, 8], min: 3 },
   { id: 'who', h: [bi("Clues about a Bible person appear one at a time, from hard to easy.", "Leidrade oor ’n Bybelpersoon verskyn een vir een, van moeilik na maklik."), bi("Shout when you know. The person at the laptop taps your name and you pick the answer.", "Skree wanneer jy weet. Die persoon by die skootrekenaar tik op jou naam en jy kies die antwoord."), bi("Fewer clues means more points. A wrong guess puts you out for that person.", "Minder leidrade beteken meer punte. ’n Verkeerde raaiskoot sit jou uit vir daardie persoon.")], e: '🔎', c: 'var(--teal)', n: bi('Mystery Person', 'Wie is dit?'), d: bi('Clues go from hard to easy. Shout early for more points.', 'Leidrade gaan van moeilik na maklik. Skree vroeg vir meer punte.'), o: ['secs', 'rounds', 'selah', 'teach'], r: [5, 8, 12] },
   { id: 'lightning', h: [bi("Each player gets the clock alone.", "Elke speler kry die horlosie alleen."), bi("Answer as many questions as you can before the time runs out.", "Antwoord soveel vrae as wat jy kan voor die tyd om is."), bi("Every right answer is 100 points. A wrong answer costs nothing.", "Elke regte antwoord is 100 punte. ’n Verkeerde antwoord kos niks.")], e: '⚡', c: 'var(--rose)', n: bi('Lightning', 'Weerlig'), d: bi('Race the clock. Answer as many as you can.', 'Jaag die horlosie. Antwoord soveel as wat jy kan.'), o: ['secs', 'brief', 'light'] },
-  { id: 'act', h: [bi("The player whose turn it is sees a secret card. Everyone else closes their eyes.", "Die speler wie se beurt dit is, sien ’n geheime kaart. Al die ander maak hul oë toe."), bi("That player acts it out without words, or draws it on the screen.", "Daardie speler speel dit uit sonder woorde, of teken dit op die skerm."), bi("A right guess scores for the guesser and the actor. In teams, your own team guesses.", "’n Regte raaiskoot gee punte vir die een wat raai en die een wat speel. In spanne raai jou eie span.")], e: '🎭', c: 'var(--grass)', n: bi('Act or Draw', 'Speel of Teken'), d: bi('Act it out or draw it on the screen. The rest guess.', 'Speel dit uit of teken dit op die skerm. Die res raai.'), o: ['rounds', 'acttime', 'teach'], r: [1, 2, 3] },
+  { id: 'act', hp: bi("The player whose turn it is gets a secret card, on a phone or on this screen.", "Die speler wie se beurt dit is, kry ’n geheime kaart, op ’n foon of op hierdie skerm."), h: [bi("The player whose turn it is sees a secret card. Everyone else closes their eyes.", "Die speler wie se beurt dit is, sien ’n geheime kaart. Al die ander maak hul oë toe."), bi("That player acts it out without words, or draws it on the screen.", "Daardie speler speel dit uit sonder woorde, of teken dit op die skerm."), bi("A right guess scores for the guesser and the actor. In teams, your own team guesses.", "’n Regte raaiskoot gee punte vir die een wat raai en die een wat speel. In spanne raai jou eie span.")], e: '🎭', c: 'var(--grass)', n: bi('Act or Draw', 'Speel of Teken'), d: bi('Act it out or draw it on the screen. The rest guess.', 'Speel dit uit of teken dit op die skerm. Die res raai.'), o: ['rounds', 'acttime', 'teach'], r: [1, 2, 3] },
   { id: 'fire', h: [bi("A card asks one player for a story or a thought.", "’n Kaart vra een speler vir ’n storie of ’n gedagte."), bi("Share and earn points, or pass the card on.", "Deel en verdien punte, of gee die kaart aan."), bi("Some cards are for everyone to answer in a few words.", "Party kaarte is vir almal om in ’n paar woorde te antwoord.")], e: '🔥', c: '#C97B63', n: bi('Selah', 'Sela'), d: bi('Stories and good questions. Sharing earns points.', 'Stories en goeie vrae. Deel verdien punte.'), o: [] }
 ];
 const DEF = { secs: [], depth: 'mix', timer: 25, selah: 1, rounds: { mix: 10, quiz: 5, who: 8, imposter: 5, act: 2, fast: 10 }, fasttime: 15, minis: Object.keys(MINI), board: 'full', rungs: 12, light: 60, kinds: ['person', 'place', 'thing', 'story'], acttime: 75, teach: false, imphint: true, brief: true };
@@ -2449,7 +2490,7 @@ function help() {
     row('⌨️', T('Space goes to the next screen. A B C D or 1 2 3 4 picks an answer. L switches the language. M mutes. Esc pauses. H explains a secret card.', 'Spasie gaan na die volgende skerm. A B C D of 1 2 3 4 kies ’n antwoord. L verander die taal. M demp die klank. Esc pouseer. H verduidelik ’n geheime kaart.')),
     row('💡', T('Lessons add a short explanation after each answer. Switch them on in a game’s setup screen or in the pause menu. Tap a Bible reference to open the passage in the NLT or the Afrikaans NLV.', 'Lesse voeg ná elke antwoord ’n kort verduideliking by. Skakel hulle aan op ’n speletjie se opstelskerm of in die pouse-kieslys. Tik op ’n Bybelverwysing om die gedeelte in die NLT of die Afrikaanse NLV oop te maak.')),
     row('🔥', T('Selah is a pause to share a story. Sharing earns points.', 'Sela is ’n ruskans om ’n storie te deel. Deel verdien punte.')),
-    row('🙈', T('For a secret, everyone else closes their eyes until the chime.', 'Vir ’n geheim maak al die ander hul oë toe tot die klokkie lui.')),
+    row('🙈', Net.can() ? T('A player without a phone sees a secret on this screen. Everyone else closes their eyes until the chime.', '’n Speler sonder ’n foon sien ’n geheim op hierdie skerm. Al die ander maak hul oë toe tot die klokkie lui.') : T('For a secret, everyone else closes their eyes until the chime.', 'Vir ’n geheim maak al die ander hul oë toe tot die klokkie lui.')),
     Net.can() ? row('📱', T('A player can join with a phone. Scan the square, tap your name and answer on the phone. Secret cards go to the phone. A player without a phone plays on this screen.', '’n Speler kan met ’n foon aansluit. Skandeer die blokkie, tik op jou naam en antwoord op die foon. Geheime kaarte gaan na die foon. ’n Speler sonder ’n foon speel op hierdie skerm.')) : null,
     row('⏸', T('Pause to change scores or end the game early.', 'Pouseer om tellings te verander of vroeg te eindig.'))),
   h('button.btn', { onclick: () => modal(null) }, T('Got it', 'Reg so'))));
@@ -2525,7 +2566,7 @@ function screenOptions(m) {
   if (has('imphint')) rows.push([T('Imposter hint', 'Wenk vir die bedrieër'), one('imphint', [[false, T('No hint', 'Geen wenk')], [true, T('A theme word', '’n Temawoord')]])]);
   if (has('teach')) rows.push([T('Lessons', 'Lesse'), one('teach', [[false, T('Off', 'Af')], [true, T('A short lesson after each answer', '’n Kort les ná elke antwoord')]])]);
   stage(h('.h2', m.e + ' ', B(m.n)),
-    h('.setup' + (rows.length ? '' : '.solo'), h('.how', h('h3', T('How it works', 'Hoe dit werk')), m.h.map((t, i) => h('.hw', h('b', String(i + 1)), B(t)))),
+    h('.setup' + (rows.length ? '' : '.solo'), h('.how', h('h3', T('How it works', 'Hoe dit werk')), m.h.map((t, i) => h('.hw', h('b', String(i + 1)), B(!i && m.hp && Net.can() ? m.hp : t)))),
       rows.length ? h('.card.stitch', h('.og', rows.map(r => [h('label', r[0]), r[1]]))) : null),
     h('.row', { style: { marginTop: '1rem' } }, h('button.btn.sm.ghost', { onclick: screenModes }, T('Back', 'Terug')), h('button.btn.big', { onclick: () => startGame(m.id) }, T('Start', 'Begin'), h('kbd', 'space'))));
   G.keys = k => { if (k === ' ' || k === 'enter') startGame(m.id); };
@@ -2538,9 +2579,9 @@ function setWhere(...k) { const w = $('#hud .where'); if (w) { w.textContent = '
 const pickCard = () => C.card(C.cards.filter(c => c.act), 'wd:');
 const dblTag = d => (d ? T('Double points', 'Dubbele punte') : null);
 
-async function playMini(k, r, dbl, bump) {
-  const secs = secSet(), depth = G.opt.depth, v = dbl ? 200 : 100, time = G.opt.timer, tag = dblTag(dbl), gl = groupLvl(bump);
-  const turn = async fn => { for (const c of nextCons(turnsN())) { const m = member(c); await fn(c, lvlOf(m, bump)); c.mi++; } };
+async function playMini(k, r, dbl) {
+  const secs = secSet(), depth = G.opt.depth, v = dbl ? 200 : 100, time = G.opt.timer, tag = dblTag(dbl), gl = groupLvl();
+  const turn = async fn => { for (const c of nextCons(turnsN())) { const m = member(c); await fn(c, lvlOf(m)); c.mi++; } };
   if (k === 'quiz') await turn((c, lvl) => askQ(C.nextMC({ depth, lvl, secs }), { style: 'turn', con: c, value: v, steal: true, tag }));
   else if (k === 'fake') await turn((c, lvl) => askQ(C.nextFake({ lvl, secs }), { style: 'turn', con: c, value: v, steal: true, tag, time: time ? time + 10 : 0 }));
   else if (k === 'verse') await turn((c, lvl) => askQ(C.any('verse', { lvl, secs }), { style: 'turn', con: c, value: v, steal: true, tag }));
@@ -2550,7 +2591,7 @@ async function playMini(k, r, dbl, bump) {
   else if (k === 'hands') for (let i = 0; i < 4; i++) await askQ(C.nextMC({ depth, lvl: gl, secs }), { style: 'all', value: v, tag, time: time ? Math.max(25, time) : 0 });
   else if (k === 'emoji') for (let i = 0; i < 4; i++) await askQ(C.any('emoji', { lvl: gl, secs }), { style: 'buzz', value: v * 1.5, tag });
   else if (k === 'who') for (let i = 0; i < 3; i++) await askQ(C.any('whoami', { lvl: Math.min(gl, 2), secs }), { style: 'buzz', value: dbl ? 120 : 60, tag });
-  else if (k === 'list') for (const c of nextCons(Math.min(G.cons.length, 3))) { await listGame(C.any('list', { lvl: lvlOf(member(c), bump), secs }), { con: c, value: v, time: 60, tag }); c.mi++; }
+  else if (k === 'list') for (const c of nextCons(Math.min(G.cons.length, 3))) { await listGame(C.any('list', { lvl: lvlOf(member(c)), secs }), { con: c, value: v, time: 60, tag }); c.mi++; }
   else if (k === 'act') for (const c of nextCons(Math.min(G.cons.length, 3))) { await actGame({ con: c, word: pickCard(), next: pickCard, value: v, time: G.opt.acttime }); c.mi++; }
   else if (k === 'selah') { await selahMoment({ quiet: true }); if (G.players.length > 3) await selahMoment({ quiet: true }); }
   else if (k === 'fast') for (let i = 0; i < 5; i++) await askQ(C.nextMC({ depth, lvl: gl, secs }), { style: 'fast', value: v, tag, time: 15 });
@@ -2567,7 +2608,7 @@ const RUN = {
       scene('dusk'); await wheel(list.map(x => MINI[x]), list.indexOf(k));
       scene(MINI[k].s);
       await splash(MINI[k].e, B(MINI[k].n), dbl ? T('Double points this round', 'Dubbele punte hierdie ronde') : B(MINI[k].d), 2100);
-      await playMini(k, r, dbl, Math.min(1, (r - 1) / 8));
+      await playMini(k, r, dbl);
       await leaderboard();
       if (k !== 'selah' && selahDue(r)) await selahMoment();
     }
@@ -2579,7 +2620,7 @@ const RUN = {
       setWhere(T('Round ', 'Ronde '), r + ' / ' + R);
       scene(['day', 'sea', 'desert', 'dawn'][r % 4]);
       await splash('🧠', B(F('Round {r}', 'Ronde {r}', { r })), dbl ? T('Last round. Double points.', 'Laaste ronde. Dubbele punte.') : null, 1500);
-      for (const c of nextCons(turnsN())) { const m = member(c); await askQ(C.nextMC({ depth, lvl: lvlOf(m, (r - 1) / Math.max(2, R - 1)), secs }), { style: 'turn', con: c, value: dbl ? 200 : 100, steal: true, tag: dblTag(dbl) }); c.mi++; }
+      for (const c of nextCons(turnsN())) { const m = member(c); await askQ(C.nextMC({ depth, lvl: lvlOf(m), secs }), { style: 'turn', con: c, value: dbl ? 200 : 100, steal: true, tag: dblTag(dbl) }); c.mi++; }
       await leaderboard();
       if (r < R && selahDue(r)) await selahMoment();
     }
@@ -2589,7 +2630,7 @@ const RUN = {
     scene('sea');
     await splash('👆', T('Fastest Finger', 'Vinnigste Vinger'), T('Answer on your phone. Speed counts.', 'Antwoord op jou foon. Spoed tel.'), 2200);
     for (let r = 1; r <= R; r++) {
-      const dbl = r === R && R > 1, lvl = groupLvl((r - 1) / Math.max(2, R - 1));
+      const dbl = r === R && R > 1, lvl = groupLvl();
       setWhere(T('Question ', 'Vraag '), r + ' / ' + R); scene(['sea', 'day', 'desert', 'dawn'][r % 4]);
       if (dbl) await splash('✨', T('Last question', 'Laaste vraag'), T('Double points', 'Dubbele punte'), 1500);
       await askQ(Math.random() < .2 ? C.nextTF({ lvl, secs }) : C.nextMC({ depth, lvl, secs }), { style: 'fast', value: dbl ? 200 : 100, time: G.opt.fasttime, tag: dblTag(dbl) });
@@ -2623,7 +2664,7 @@ const RUN = {
     await splash('🎺', T('Final round', 'Finale ronde'), T('Everyone risks points on one last question.', 'Almal waag punte op een laaste vraag.'), 2400);
     for (const con of [...G.cons].sort((a, b) => a.score - b.score)) {
       const w = await wagerPick(con, T('Final round', 'Finale ronde'));
-      await askQ(C.nextMC({ lvl: lvlOf(member(con), .5), secs, depth }), { style: 'turn', con, value: w, lose: w, steal: false, flat: true });
+      await askQ(C.nextMC({ lvl: lvlOf(member(con)), secs, depth }), { style: 'turn', con, value: w, lose: w, steal: false, flat: true });
     }
   },
   async ladder() {
@@ -2661,7 +2702,7 @@ const RUN = {
     const R = G.opt.rounds.who, secs = secSet();
     for (let r = 1; r <= R; r++) {
       setWhere(T('Round ', 'Ronde '), r + ' / ' + R); scene(r % 2 ? 'night' : 'plum');
-      await askQ(C.any('whoami', { lvl: r <= R / 2 ? 1 : 2, secs }), { style: 'buzz', value: 100 });
+      await askQ(C.any('whoami', { lvl: Math.min(groupLvl(), 2), secs }), { style: 'buzz', value: 100 });
       if (r % 4 === 0 && r < R) { await leaderboard(); if (selahDue(r / 4 + 1)) await selahMoment(); }
     }
   },
@@ -2679,7 +2720,7 @@ const RUN = {
       const t = countdown(S, { bar, keep: true, onEnd: () => { over = true; if (G.force) G.force(); } });
       try {
         while (!over) {
-          const lvl = lvlOf(m, 0), q = Math.random() < .35 ? C.nextTF({ lvl, secs }) : C.nextMC({ depth: 'story', lvl, secs });
+          const lvl = lvlOf(m), q = Math.random() < .35 ? C.nextTF({ lvl, secs }) : C.nextMC({ depth: 'story', lvl, secs });
           const res = await askQ(q, { style: 'turn', con, value: 100, steal: false, time: 0, quick: true, flat: true, showValue: false });
           if (res.special === 'end') break;
         }

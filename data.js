@@ -260,80 +260,129 @@ centurion|the Roman officer at the cross~die Romeinse offisier by die kruis|m|G|
 `);
 
 LD.add('places', `
-eden|the Garden of Eden~die tuin van Eden|O
-ararat|the mountains of Ararat~die Ararat-berge|O
-babel|Babel|O
-ur|Ur|O
-haran|Haran|O
-canaan|Canaan~Kanaän|O
-egypt|Egypt~Egipte|B
-sodom|Sodom|O
-bethel|Bethel~Bet-El|O
-moriah|Mount Moriah~die berg Moria|O
-hebron|Hebron|O
-beersheba|Beersheba~Berseba|O
-goshen|Goshen~Gosen|O
-midian|Midian|O
-sinai|Mount Sinai~die berg Sinai|O
-redsea|the Red Sea~die Rooi See|O
-nebo|Mount Nebo~die berg Nebo|O
-jordan|the Jordan River~die Jordaanrivier|B
-jericho|Jericho~Jerigo|B
-shiloh|Shiloh~Silo|O
-bethlehem|Bethlehem~Betlehem|B
-moab|Moab|O
-gath|Gath~Gat|O
-elah|the Valley of Elah~die Ela-vallei|O
-jerusalem|Jerusalem|B
-carmel|Mount Carmel~die berg Karmel|O
-zarephath|Zarephath~Sarfat|O
-samaria|Samaria|B
-nineveh|Nineveh~Nineve|O
-tarshish|Tarshish~Tarsis|O
-babylon|Babylon~Babilon|O
-susa|Susa~Susan|O
-damascus|Damascus~Damaskus|B
-nazareth|Nazareth~Nasaret|N
-capernaum|Capernaum~Kapernaum|N
-galilee|the Sea of Galilee~die See van Galilea|N
-bethany|Bethany~Betanië|N
-cana|Cana~Kana|N
-bethesda|the pool of Bethesda~die bad van Betesda|N
-siloam|the pool of Siloam~die bad van Siloam|N
-gethsemane|Gethsemane~Getsemane|N
-golgotha|Golgotha~Golgota|N
-emmaus|Emmaus|N
-olives|the Mount of Olives~die Olyfberg|N
-tarsus|Tarsus|N
-antioch|Antioch~Antiogië|N
-joppa|Joppa~Joppe|N
-caesarea|Caesarea~Sesarea|N
-cyprus|Cyprus~Siprus|N
-philippi|Philippi~Filippi|N
-thessalonica|Thessalonica~Tessalonika|N
-berea|Berea|N
-athens|Athens~Atene|N
-corinth|Corinth~Korinte|N
-ephesus|Ephesus~Efese|N
-malta|Malta|N
-rome|Rome|N
-crete|Crete~Kreta|N
-patmos|Patmos|N
-smyrna|Smyrna~Smirna|N
-laodicea|Laodicea~Laodisea|N
+# id | name | Testament (O, N or B for both) | kind | part of the Bible world
+# kind: T town or city, L land or region, M mountain, S sea or lake, R river or brook, P pool or well, I island, V valley, G garden or other site
+# world: p the land of Israel and its neighbours, e Egypt and the lands to the east, w the lands to the west (Acts and Revelation)
+eden|the Garden of Eden~die tuin van Eden|O|G|e
+ararat|the mountains of Ararat~die Ararat-berge|O|M|e
+babel|Babel|O|T|e
+ur|Ur|O|T|e
+haran|Haran|O|T|e
+canaan|Canaan~Kanaän|O|L|p
+egypt|Egypt~Egipte|B|L|e
+sodom|Sodom|O|T|p
+bethel|Bethel~Bet-El|O|T|p
+moriah|Mount Moriah~die berg Moria|O|M|p
+hebron|Hebron|O|T|p
+beersheba|Beersheba~Berseba|O|T|p
+goshen|Goshen~Gosen|O|L|e
+midian|Midian|O|L|e
+sinai|Mount Sinai~die berg Sinai|O|M|e
+redsea|the Red Sea~die Rooi See|O|S|e
+nebo|Mount Nebo~die berg Nebo|O|M|p
+jordan|the Jordan River~die Jordaanrivier|B|R|p
+jericho|Jericho~Jerigo|B|T|p
+shiloh|Shiloh~Silo|O|T|p
+bethlehem|Bethlehem~Betlehem|B|T|p
+moab|Moab|O|L|p
+gath|Gath~Gat|O|T|p
+elah|the Valley of Elah~die Ela-vallei|O|V|p
+jerusalem|Jerusalem|B|T|p
+carmel|Mount Carmel~die berg Karmel|O|M|p
+zarephath|Zarephath~Sarfat|O|T|p
+samaria|Samaria|B|T|p
+nineveh|Nineveh~Nineve|O|T|e
+tarshish|Tarshish~Tarsis|O|T|e
+babylon|Babylon~Babilon|O|T|e
+susa|Susa~Susan|O|T|e
+damascus|Damascus~Damaskus|B|T|p
+nazareth|Nazareth~Nasaret|N|T|p
+capernaum|Capernaum~Kapernaum|N|T|p
+galilee|the Sea of Galilee~die See van Galilea|N|S|p
+bethany|Bethany~Betanië|N|T|p
+cana|Cana~Kana|N|T|p
+bethesda|the pool of Bethesda~die bad van Betesda|N|P|p
+siloam|the pool of Siloam~die bad van Siloam|N|P|p
+gethsemane|Gethsemane~Getsemane|N|G|p
+golgotha|Golgotha~Golgota|N|G|p
+emmaus|Emmaus|N|T|p
+olives|the Mount of Olives~die Olyfberg|N|M|p
+tarsus|Tarsus|N|T|w
+antioch|Antioch~Antiogië|N|T|w
+joppa|Joppa~Joppe|N|T|p
+caesarea|Caesarea~Sesarea|N|T|p
+cyprus|Cyprus~Siprus|N|I|w
+philippi|Philippi~Filippi|N|T|w
+thessalonica|Thessalonica~Tessalonika|N|T|w
+berea|Berea|N|T|w
+athens|Athens~Atene|N|T|w
+corinth|Corinth~Korinte|N|T|w
+ephesus|Ephesus~Efese|N|T|w
+malta|Malta|N|I|w
+rome|Rome|N|T|w
+crete|Crete~Kreta|N|I|w
+patmos|Patmos|N|I|w
+smyrna|Smyrna~Smirna|N|T|w
+laodicea|Laodicea~Laodisea|N|T|w
+deadsea|the Dead Sea~die Dooie See|O|S|p
+greatsea|the Mediterranean Sea~die Middellandse See|B|S|w
+nile|the Nile~die Nyl|O|R|e
+euphrates|the Euphrates~die Eufraat|O|R|e
+tigris|the Tigris~die Tigris|O|R|e
+jabbok|the Jabbok~die Jabbok|O|R|p
+kishon|the Kishon~die Kison|O|R|p
+kerith|the Kerith~die Krit|O|R|p
+kebar|the Kebar River~die Kebarrivier|O|R|e
+tabor|Mount Tabor~die berg Tabor|O|M|p
+gilboa|Mount Gilboa~die berg Gilboa|O|M|p
+hor|Mount Hor~die berg Hor|O|M|p
+gerizim|Mount Gerizim~die berg Gerisim|O|M|p
+rhodes|Rhodes~Rodus|N|I|w
+kidron|the Kidron Valley~die Kidron-vallei|B|V|p
+hinnom|the Valley of Hinnom~die Hinnom-vallei|O|V|p
+jezreel|the Valley of Jezreel~die Jisreël-vallei|O|V|p
+achor|the Valley of Achor~die Akor-vallei|O|V|p
+aijalon|the Valley of Aijalon~die Ajalon-vallei|O|V|p
+jacobswell|Jacob's well~Jakob se put|N|P|p
+pergamum|Pergamum|N|T|w
+thyatira|Thyatira~Tiatira|N|T|w
+sardis|Sardis|N|T|w
+philadelphia|Philadelphia~Filadelfia|N|T|w
+troas|Troas|N|T|w
+lystra|Lystra~Listra|N|T|w
+bethsaida|Bethsaida~Betsaida|N|T|p
+nain|Nain|N|T|p
+gaza|Gaza~Gasa|O|T|p
+shechem|Shechem~Sigem|O|T|p
+ai|Ai|O|T|p
+gibeon|Gibeon|O|T|p
+ramah|Ramah~Rama|O|T|p
+endor|Endor|O|T|p
+assyria|Assyria~Assirië|O|L|e
+persia|Persia~Persië|O|L|e
+edom|Edom|O|L|p
+nod|the land of Nod~die land Nod|O|L|e
+uz|the land of Uz~die land Us|O|L|e
+galil|Galilee~Galilea|N|L|p
+judea|Judea|N|L|p
+macedonia|Macedonia~Masedonië|N|L|w
+asia|Asia~Asië|N|L|w
+galatia|Galatia~Galasië|N|L|w
+achaia|Achaia~Agaje|N|L|w
+cilicia|Cilicia~Silisië|N|L|w
 `);
 
 LD.add('where', `
-1|GEN 2:8|eden|Where did Adam and Eve first live?~Waar het Adam en Eva eerste gewoon?
+1|GEN 2:8|eden|Where did Adam and Eve first live?~Waar het Adam en Eva eerste gewoon?|LG
 2|GEN 8:4|ararat|Where did the ark come to rest?~Waar het die ark tot rus gekom?
-1|GEN 11|babel|Where did God confuse the language of the tower builders?~Waar het God die toringbouers se taal verwar?
+1|GEN 11|babel|Where did God confuse the language of the tower builders?~Waar het God die toringbouers se taal verwar?|T -babylon
 2|GEN 11:31|ur|Which city did Abraham's family first come from?~Uit watter stad het Abraham se familie oorspronklik gekom?
 2|GEN 19|sodom|Which city was destroyed together with Gomorrah?~Watter stad is saam met Gomorra verwoes?
 2|GEN 28:19|bethel|Where did Jacob dream of a stairway to heaven?~Waar het Jakob van 'n leer na die hemel gedroom?
 2|GEN 22:2|moriah|Where was Abraham told to offer Isaac?~Waar moes Abraham vir Isak gaan offer?
-1|GEN 37:36|egypt|To which country was Joseph taken as a slave?~Na watter land is Josef as slaaf geneem?
-2|GEN 47:6|goshen|In which part of Egypt did Jacob's family settle?~In watter deel van Egipte het Jakob se familie gaan woon?
-2|EXO 2:15|midian|Where did Moses live after he fled from Egypt?~Waar het Moses gewoon nadat hy uit Egipte gevlug het?
+1|GEN 37:36|egypt|To which country was Joseph taken as a slave?~Na watter land is Josef as slaaf geneem?|L -goshen
+2|GEN 47:6|goshen|In which part of Egypt did Jacob's family settle?~In watter deel van Egipte het Jakob se familie gaan woon?|L -egypt
+2|EXO 2:15|midian|Where did Moses live after he fled from Egypt?~Waar het Moses gewoon nadat hy uit Egipte gevlug het?|L -egypt -goshen
 1|EXO 19|sinai|Where did God give the Ten Commandments?~Waar het God die Tien Gebooie gegee?
 1|EXO 14|redsea|Which sea opened for Israel to walk through?~Watter see het oopgegaan sodat Israel kon deurloop?
 2|DEU 34:1|nebo|From where did Moses see the promised land before he died?~Van waar af het Moses die beloofde land gesien voor hy dood is?
@@ -348,26 +397,26 @@ LD.add('where', `
 1|1KI 6|jerusalem|In which city did Solomon build the temple?~In watter stad het Salomo die tempel gebou?
 1|1KI 18|carmel|On which mountain did Elijah face the prophets of Baal?~Op watter berg het Elia teen die profete van Baäl gestaan?
 3|1KI 17:9|zarephath|In which town did a widow feed Elijah during the drought?~In watter dorp het 'n weduwee vir Elia kos gegee tydens die droogte?
-2|1KI 16:24|samaria|Which city became the capital of the northern kingdom of Israel?~Watter stad het die hoofstad van die noordelike koninkryk Israel geword?
+2|1KI 16:24|samaria|Which city became the capital of the northern kingdom of Israel?~Watter stad het die hoofstad van die noordelike koninkryk Israel geword?|T -shechem
 2|2KI 5:14|jordan|In which river did Naaman wash seven times?~In watter rivier het Naäman hom sewe keer gewas?
-1|2KI 25|babylon|To which empire were the people of Judah taken into exile?~Na watter ryk is die mense van Juda in ballingskap weggevoer?
+1|2KI 25|babylon|To which empire were the people of Judah taken into exile?~Na watter ryk is die mense van Juda in ballingskap weggevoer?|=assyria,persia,egypt
 2|EST 1:2|susa|In which city did Esther become queen?~In watter stad het Ester koningin geword?
 1|JON 1:2|nineveh|To which city did God send Jonah?~Na watter stad het God vir Jona gestuur?
 2|JON 1:3|tarshish|Where was Jonah trying to sail to?~Waarheen het Jona probeer vaar?
 1|LUK 2:4|bethlehem|In which town was Jesus born?~In watter dorp is Jesus gebore?
 1|LUK 2:39|nazareth|In which town did Jesus grow up?~In watter dorp het Jesus grootgeword?
-1|MAT 2:13|egypt|To which country did Joseph and Mary flee with the child Jesus?~Na watter land het Josef en Maria met die kind Jesus gevlug?
+1|MAT 2:13|egypt|To which country did Joseph and Mary flee with the child Jesus?~Na watter land het Josef en Maria met die kind Jesus gevlug?|L -goshen
 1|MAT 3:13|jordan|In which river was Jesus baptised?~In watter rivier is Jesus gedoop?
 2|JHN 2:1|cana|Where did Jesus turn water into wine?~Waar het Jesus water in wyn verander?
 2|MAT 4:13|capernaum|Which lakeside town became Jesus' home base in Galilee?~Watter dorp langs die meer het Jesus se tuiste in Galilea geword?
 1|MAT 14:25|galilee|On which lake did Jesus walk on the water?~Op watter meer het Jesus op die water geloop?
 2|JHN 11:1|bethany|In which village did Lazarus, Mary and Martha live?~In watter dorpie het Lasarus, Maria en Marta gewoon?
 2|LUK 19:1|jericho|In which town did Zacchaeus climb a tree to see Jesus?~In watter dorp het Saggeus in 'n boom geklim om Jesus te sien?
-2|JHN 4:5|samaria|In which region did Jesus meet a woman at Jacob's well?~In watter streek het Jesus 'n vrou by Jakob se put ontmoet?
-2|JHN 5:2|bethesda|Where did Jesus heal a man who had been ill for thirty-eight years?~Waar het Jesus 'n man gesond gemaak wat agt-en-dertig jaar siek was?
-3|JHN 9:7|siloam|Where did Jesus send a blind man to wash mud off his eyes?~Waarheen het Jesus 'n blinde man gestuur om modder van sy oë af te was?
-1|MAT 26:36|gethsemane|Where did Jesus pray on the night he was arrested?~Waar het Jesus gebid die nag toe Hy gevange geneem is?
-1|MAT 27:33|golgotha|What was the place called where Jesus was crucified?~Wat was die naam van die plek waar Jesus gekruisig is?
+2|JHN 4:5|samaria|In which region did Jesus meet a woman at Jacob's well?~In watter streek het Jesus 'n vrou by Jakob se put ontmoet?|L
+2|JHN 5:2|bethesda|Where did Jesus heal a man who had been ill for thirty-eight years?~Waar het Jesus 'n man gesond gemaak wat agt-en-dertig jaar siek was?|PSR
+3|JHN 9:7|siloam|Where did Jesus send a blind man to wash mud off his eyes?~Waarheen het Jesus 'n blinde man gestuur om modder van sy oë af te was?|PSR
+1|MAT 26:36|gethsemane|Where did Jesus pray on the night he was arrested?~Waar het Jesus gebid die nag toe Hy gevange geneem is?|=golgotha,bethany,bethesda,siloam,emmaus,jacobswell
+1|MAT 27:33|golgotha|What was the place called where Jesus was crucified?~Wat was die naam van die plek waar Jesus gekruisig is?|=gethsemane,bethany,bethesda,emmaus,olives,kidron,siloam
 2|LUK 24:13|emmaus|To which village were two followers walking when the risen Jesus joined them?~Na watter dorpie het twee volgelinge gestap toe die opgestane Jesus by hulle aansluit?
 2|ACT 1:12|olives|From which hill did Jesus go up to heaven?~Van watter berg af het Jesus na die hemel opgevaar?
 1|ACT 2|jerusalem|In which city did the Holy Spirit come at Pentecost?~In watter stad het die Heilige Gees op Pinksterdag gekom?
@@ -386,9 +435,40 @@ LD.add('where', `
 2|ACT 28:16|rome|In which city does the book of Acts end, with Paul under guard?~In watter stad eindig die boek Handelinge, met Paulus onder bewaking?
 2|TIT 1:5|crete|On which island did Paul leave Titus?~Op watter eiland het Paulus vir Titus agtergelaat?
 1|REV 1:9|patmos|On which island did John receive the Revelation?~Op watter eiland het Johannes die Openbaring ontvang?
-3|REV 3:16|laodicea|Which church in Revelation was called lukewarm?~Watter gemeente in Openbaring is lou genoem?
-3|REV 2:10|smyrna|Which church in Revelation was told to be faithful even to the point of death?~Watter gemeente in Openbaring is aangesê om getrou te bly tot die dood toe?
-2|REV 2:4|ephesus|Which church in Revelation had left its first love?~Watter gemeente in Openbaring het sy eerste liefde verlaat?
+3|REV 3:16|laodicea|Which church in Revelation was called lukewarm?~Watter gemeente in Openbaring is lou genoem?|=ephesus,smyrna,pergamum,thyatira,sardis,philadelphia,laodicea
+3|REV 2:10|smyrna|Which church in Revelation was told to be faithful even to the point of death?~Watter gemeente in Openbaring is aangesê om getrou te bly tot die dood toe?|=ephesus,smyrna,pergamum,thyatira,sardis,philadelphia,laodicea
+2|REV 2:4|ephesus|Which church in Revelation had left its first love?~Watter gemeente in Openbaring het sy eerste liefde verlaat?|=ephesus,smyrna,pergamum,thyatira,sardis,philadelphia,laodicea
+1|EXO 2:3|nile|On the bank of which river was baby Moses hidden in a basket?~Op die wal van watter rivier is baba Moses in 'n mandjie weggesteek?
+2|2KI 17:6|assyria|Which empire took the northern kingdom of Israel into exile?~Watter ryk het die noordelike koninkryk Israel in ballingskap weggevoer?|=babylon,persia,egypt
+2|JHN 4:6|jacobswell|Where did Jesus sit down, tired from the journey, and ask a woman for water?~Waar het Jesus moeg van die reis gaan sit en 'n vrou vir water gevra?|PSR
+3|GEN 4:16|nod|Where did Cain go to live after he killed Abel?~Waar het Kain gaan woon nadat hy Abel doodgemaak het?
+3|JOB 1:1|uz|In which land did Job live?~In watter land het Job gewoon?
+3|GEN 32:22|jabbok|Beside which stream did Jacob wrestle until daybreak?~By watter stroom het Jakob tot dagbreek gestoei?
+3|NUM 20:27|hor|On which mountain did Aaron die?~Op watter berg het Aäron gesterf?
+3|DEU 11:29|gerizim|On which mountain were the blessings to be read out when Israel entered the land?~Op watter berg moes die seëninge uitgeroep word wanneer Israel die land ingaan?
+3|JOS 7:2|ai|Which small town defeated Israel after Achan's sin?~Watter klein dorpie het Israel verslaan ná Agan se sonde?
+3|JOS 7:26|achor|In which valley was Achan punished?~In watter vallei is Agan gestraf?
+3|JOS 10:12|gibeon|Over which town did Joshua tell the sun to stand still?~Oor watter dorp het Josua gesê die son moet stilstaan?
+3|JOS 10:12|aijalon|Over which valley did Joshua tell the moon to stand still?~Oor watter vallei het Josua gesê die maan moet stilstaan?
+3|JOS 24:1|shechem|In which town did Joshua gather the tribes for his last speech?~In watter dorp het Josua die stamme vir sy laaste toespraak bymekaargemaak?
+3|JDG 4:6|tabor|On which mountain did Deborah tell Barak to gather his army?~Op watter berg moes Barak volgens Debora sy leër bymekaarmaak?
+3|JDG 4:7|kishon|At which river did Barak defeat Sisera's army?~By watter rivier het Barak Sisera se leër verslaan?
+3|JDG 16:1|gaza|In which Philistine city did Samson carry off the city gates?~In watter Filistynse stad het Simson die stadspoorte weggedra?
+3|1SA 7:17|ramah|To which town did Samuel always return, because his home was there?~Na watter dorp het Samuel altyd teruggegaan, omdat sy huis daar was?
+3|1SA 28:7|endor|In which town did King Saul visit a medium on the night before he died?~In watter dorp het koning Saul 'n vrou besoek wat geeste oproep, die nag voor sy dood?
+3|1SA 31:1|gilboa|On which mountain did King Saul and his sons die in battle?~Op watter berg het koning Saul en sy seuns in die geveg gesterf?
+3|1KI 17:3|kerith|Beside which brook did ravens feed Elijah?~By watter spruit het kraaie vir Elia kos gebring?
+3|EZK 1:1|kebar|Beside which river did Ezekiel see visions of God?~By watter rivier het Esegiël gesigte van God gesien?
+3|LUK 7:11|nain|In which town did Jesus raise a widow's only son?~In watter dorp het Jesus 'n weduwee se enigste seun opgewek?
+3|JHN 1:44|bethsaida|Which town were Philip, Andrew and Peter from?~Van watter dorp was Filippus, Andreas en Petrus?|T -capernaum
+3|JHN 18:1|kidron|Which valley did Jesus cross to reach the garden on the night of his arrest?~Deur watter vallei het Jesus gegaan om by die tuin te kom, die nag toe Hy gevange geneem is?
+3|ACT 14:8|lystra|In which town did a crowd call Barnabas and Paul gods after a lame man walked?~In watter dorp het 'n skare Barnabas en Paulus gode genoem nadat 'n lam man geloop het?
+3|ACT 16:9|macedonia|In a vision a man begged Paul to come and help. Which region was he from?~In 'n gesig het 'n man Paulus gesmeek om te kom help. Van watter streek was hy?
+3|ACT 20:9|troas|In which town did Eutychus fall from a window while Paul preached?~In watter dorp het Eutigus uit 'n venster geval terwyl Paulus preek?
+3|REV 2:13|pergamum|Which church in Revelation lived "where Satan has his throne"?~Watter gemeente in Openbaring het gewoon "waar die troon van Satan is"?|=ephesus,smyrna,pergamum,thyatira,sardis,philadelphia,laodicea
+3|REV 2:20|thyatira|Which church in Revelation put up with a false prophetess called Jezebel?~Watter gemeente in Openbaring het 'n valse profetes met die naam Isebel verdra?|=ephesus,smyrna,pergamum,thyatira,sardis,philadelphia,laodicea
+3|REV 3:1|sardis|Which church in Revelation had a name for being alive, but was dead?~Watter gemeente in Openbaring het die naam gehad dat hy leef, maar was dood?|=ephesus,smyrna,pergamum,thyatira,sardis,philadelphia,laodicea
+3|REV 3:8|philadelphia|Which church in Revelation was given an open door that no one can shut?~Vir watter gemeente in Openbaring is 'n oop deur gegee wat niemand kan toemaak nie?|=ephesus,smyrna,pergamum,thyatira,sardis,philadelphia,laodicea
 `);
 
 LD.add('who', `
@@ -862,6 +942,41 @@ LD.add('said', `
 3|ACT 5:39|gamaliel|If it is from God, you will not be able to stop them.~As dit van God kom, sal julle hulle nie kan keer nie.
 1|PHP 1:21|paul|For to me, to live is Christ and to die is gain.~Want vir my is die lewe Christus en die sterwe wins.
 2|2TI 4:7|paul|I have fought the good fight, I have finished the race, I have kept the faith.~Ek het die goeie stryd gestry, ek het die wedloop voltooi, ek het die geloof behou.
+# Hard quotes
+3|1SA 3:18|eli|He is the Lord. Let him do what is good in his eyes.~Hy is die Here. Laat Hy doen wat goed is in sy oë.
+3|1SA 14:6|jonathan|Nothing can stop the Lord from saving, whether by many or by few.~Niks kan die Here keer om te red nie, of dit nou deur baie of deur min is.
+3|NEH 6:3|nehemiah|I am doing a great work and I cannot come down.~Ek is besig met 'n groot werk en ek kan nie afkom nie.
+3|EST 4:14|mordecai|Who knows? Perhaps you became queen for such a time as this.~Wie weet? Dalk het jy juis vir so 'n tyd soos hierdie koningin geword.
+3|RUT 1:20|naomi|Call me Mara, because the Almighty has made my life very bitter.~Noem my Mara, want die Almagtige het my lewe baie bitter gemaak.
+3|GEN 16:13|hagar|You are the God who sees me.~U is die God wat my sien.
+3|GEN 27:38|esau|Do you have only one blessing, my father? Bless me too!~Het u net een seën, my pa? Seën my ook!
+3|EXO 18:17|jethro|What you are doing is not good. You will wear yourself out.~Wat jy doen, is nie goed nie. Jy gaan jouself uitput.
+3|NUM 22:38|balaam|I can only speak the word that God puts in my mouth.~Ek kan net die woord praat wat God in my mond lê.
+3|JOS 14:12|caleb|Now give me this hill country that the Lord promised me.~Gee my nou hierdie bergland wat die Here my belowe het.
+3|2KI 6:16|elisha|Do not be afraid. Those who are with us are more than those who are with them.~Moenie bang wees nie. Dié wat by ons is, is meer as dié wat by hulle is.
+3|AMO 7:14|amos|I was no prophet. I was a shepherd, and I looked after fig trees.~Ek was nie 'n profeet nie. Ek was 'n veewagter, en ek het vyebome versorg.
+3|HAB 3:18|habakkuk|Though the fig tree does not bud, yet I will rejoice in the Lord.~Al bot die vyeboom nie, tog sal ek in die Here jubel.
+3|LUK 1:18|zechariah|How can I be sure of this? I am an old man.~Hoe kan ek seker wees hiervan? Ek is 'n ou man.
+3|LUK 1:43|elizabeth|Why should the mother of my Lord come to me?~Hoekom sou die moeder van my Here na my toe kom?
+3|LUK 19:8|zacchaeus|Look, Lord! I give half of what I own to the poor.~Kyk, Here! Ek gee die helfte van wat ek besit vir die armes.
+3|JHN 11:16|thomas|Let us also go, that we may die with him.~Kom ons gaan ook, sodat ons saam met Hom kan sterf.
+3|JHN 1:49|nathanael|Rabbi, you are the Son of God. You are the King of Israel.~Rabbi, U is die Seun van God. U is die Koning van Israel.
+3|JHN 12:5|judas|Why was this perfume not sold and the money given to the poor?~Hoekom is hierdie reukolie nie verkoop en die geld vir die armes gegee nie?
+3|JHN 11:50|caiaphas|It is better that one man die for the people.~Dit is beter dat een man vir die volk sterf.
+3|ACT 8:31|ethiopian|How can I understand, unless someone explains it to me?~Hoe kan ek verstaan as niemand dit vir my verduidelik nie?
+3|ACT 26:28|agrippa|Do you think you can make me a Christian in such a short time?~Dink jy jy kan my in so 'n kort tydjie 'n Christen maak?
+3|JHN 19:22|pilate|What I have written, I have written.~Wat ek geskryf het, het ek geskryf.
+3|GEN 30:1|rachel|Give me children, or I will die!~Gee my kinders, anders sterf ek!
+3|2SA 9:8|mephibosheth|What is your servant, that you should notice a dead dog like me?~Wat is u dienaar, dat u aandag gee aan 'n dooie hond soos ek?
+3|DAN 6:16|darius|May your God, whom you serve so faithfully, rescue you!~Mag jou God, wat jy so getrou dien, jou red!
+3|DAN 4:37|nebuchadnezzar|He is able to humble those who walk in pride.~Hy kan dié wat hoogmoedig lewe, verneder.
+3|1KI 10:7|sheba|Not even half was told me.~Nie eers die helfte is vir my vertel nie.
+3|EXO 15:21|miriam|Sing to the Lord, for he is highly exalted.~Sing tot eer van die Here, want Hy is hoog verhewe.|!moses
+3|ACT 21:13|paul|I am ready to die in Jerusalem for the name of the Lord Jesus.~Ek is gereed om in Jerusalem te sterf vir die Naam van die Here Jesus.
+3|PHM 1:18|paul|If he has wronged you or owes you anything, charge it to me.~As hy jou te na gekom het of jou iets skuld, sit dit op my rekening.
+3|ACT 9:13|ananias|Lord, I have heard how much harm this man has done to your people.~Here, ek het gehoor hoeveel kwaad hierdie man aan u mense gedoen het.
+3|1SA 24:6|david|I will not lift my hand against the Lord's anointed.~Ek sal nie my hand teen die gesalfde van die Here lig nie.
+3|GEN 41:16|joseph|I cannot do it, but God will give Pharaoh the answer.~Ek kan dit nie doen nie, maar God sal vir Farao die antwoord gee.
 `);
 
 LD.add('num', `
@@ -1052,97 +1167,97 @@ LD.add('bookq', `
 `);
 
 LD.add('verse', `
-1|GEN 1:1|n|In the beginning God created the heavens and the [earth].~In die begin het God die hemel en die [aarde] geskep.
-1|PSA 23:1|p|The Lord is my [shepherd]; I shall not want.~Die Here is my [herder]; ek kom niks kort nie.
-2|PSA 23:4|n|Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me; your rod and your [staff] comfort me.~Al gaan ek deur 'n donker dal, vrees ek geen kwaad nie, want U is by my; u stok en u [staf] troos my.
-1|PSA 119:105|n|Your word is a [lamp] to my feet and a light to my path.~U woord is 'n [lamp] vir my voet en 'n lig vir my pad.
-2|PSA 46:1|q|God is our refuge and [strength], a very present help in trouble.~God is vir ons 'n toevlug en [sterkte], 'n hulp in nood wat altyd daar is.
-2|PSA 46:10|a|Be [still], and know that I am God.~Wees [stil], en weet dat Ek God is.
-2|PSA 27:1|n|The Lord is my [light] and my salvation; whom shall I fear?~Die Here is my [lig] en my redding; vir wie sou ek bang wees?
-2|PSA 51:10|n|Create in me a clean [heart], O God.~Skep vir my 'n rein [hart], o God.
-2|PSA 121:1|n|I lift up my eyes to the [hills]. Where does my help come from?~Ek slaan my oë op na die [berge]. Waar sal my hulp vandaan kom?
-2|PSA 118:24|v|This is the day the Lord has made; let us [rejoice] and be glad in it.~Dit is die dag wat die Here gemaak het; laat ons daaroor [juig] en bly wees.
-2|PSA 34:8|a|Taste and see that the Lord is [good].~Proe en sien dat die Here [goed] is.
-2|PSA 19:1|q|The heavens declare the [glory] of God.~Die hemel vertel van die [heerlikheid] van God.
-3|PSA 139:14|v|I praise you, for I am fearfully and wonderfully [made].~Ek loof U, want ek is op 'n wonderbaarlike manier [gemaak].
-3|PSA 90:12|n|Teach us to number our [days], that we may gain a heart of wisdom.~Leer ons om ons [dae] te tel, sodat ons 'n wyse hart kan kry.
-3|PSA 103:12|n|As far as the east is from the [west], so far has he removed our sins from us.~So ver as die ooste van die [weste] af is, so ver verwyder Hy ons sondes van ons.
-1|PRO 3:5|q|Trust in the Lord with all your heart, and do not lean on your own [understanding].~Vertrou op die Here met jou hele hart, en moenie op jou eie [insig] staatmaak nie.
-2|PRO 22:6|a|Train up a child in the way he should go, and when he is [old] he will not turn from it.~Leer 'n kind die pad wat hy moet loop, en as hy [oud] is, sal hy nie daarvan afwyk nie.
-2|PRO 15:1|q|A gentle answer turns away [anger], but a harsh word stirs it up.~'n Sagte antwoord laat [woede] bedaar, maar 'n harde woord maak dit erger.
-2|PRO 9:10|q|The fear of the Lord is the beginning of [wisdom].~Die vrees van die Here is die begin van [wysheid].
-3|PRO 27:17|n|As iron sharpens [iron], so one person sharpens another.~Soos yster [yster] slyp, so slyp een mens 'n ander.
-3|PRO 18:10|n|The name of the Lord is a strong [tower]; the righteous run to it and are safe.~Die Naam van die Here is 'n sterk [toring]; die regverdige hardloop daarheen en is veilig.
-2|ECC 3:1|n|For everything there is a [season], and a time for every purpose under heaven.~Vir alles is daar 'n [seisoen], en 'n tyd vir elke saak onder die hemel.
-2|ISA 40:31|n|Those who wait on the Lord will renew their strength; they will rise up on wings like [eagles].~Dié wat op die Here wag, kry nuwe krag; hulle styg op met vlerke soos [arende].
-2|ISA 9:6|p|For to us a child is born, and he will be called Wonderful [Counsellor], Mighty God, Everlasting Father, Prince of Peace.~Vir ons is 'n Kind gebore, en Hy sal genoem word: Wonderbare [Raadsman], Magtige God, Ewige Vader, Vredevors.
-2|ISA 53:5|v|He was wounded for our transgressions, and by his wounds we are [healed].~Hy is ter wille van ons oortredings deurboor, en deur sy wonde is ons [genees].
-3|ISA 55:8|n|For my thoughts are not your [thoughts], neither are your ways my ways, says the Lord.~Want my gedagtes is nie julle [gedagtes] nie, en julle weë is nie my weë nie, sê die Here.
-2|JER 29:11|q|For I know the plans I have for you, plans for good and not for harm, to give you a future and a [hope].~Want Ek weet watter planne Ek vir julle het, planne vir voorspoed en nie vir onheil nie, om vir julle 'n toekoms en 'n [hoop] te gee.
-3|LAM 3:22|n|His mercies never come to an end; they are new every [morning].~Daar kom geen einde aan sy ontferming nie; dit is elke [oggend] nuut.
-3|MIC 6:8|a|What does the Lord require of you? To do justly, to love mercy, and to walk [humbly] with your God.~Wat vra die Here van jou? Om reg te doen, genade lief te hê en [nederig] met jou God te wandel.
-2|JOS 1:9|a|Be strong and [courageous]. Do not be afraid, for the Lord your God is with you wherever you go.~Wees sterk en [dapper]. Moenie bang wees nie, want die Here jou God is by jou waar jy ook al gaan.
-2|JOS 24:15|v|Choose this day whom you will [serve].~Kies vandag wie julle wil [dien].
-3|NUM 6:24|v|The Lord bless you and [keep] you.~Die Here sal jou seën en jou [bewaar].
-3|HAB 2:4|q|The righteous will live by [faith].~Die regverdige sal deur [geloof] leef.
-1|JHN 3:16|n|For God so loved the [world] that he gave his only Son, that whoever believes in him should not perish but have eternal life.~Want so lief het God die [wêreld] gehad dat Hy sy enigste Seun gegee het, sodat elkeen wat in Hom glo, nie verlore gaan nie maar die ewige lewe het.
-1|JHN 14:6|q|I am the way, the [truth] and the life. No one comes to the Father except through me.~Ek is die weg, die [waarheid] en die lewe. Niemand kom na die Vader behalwe deur My nie.
-1|JHN 6:35|n|I am the [bread] of life. Whoever comes to me will never go hungry.~Ek is die [brood] van die lewe. Wie na My toe kom, sal nooit weer honger kry nie.
-2|JHN 10:11|n|I am the good shepherd. The good shepherd lays down his life for the [sheep].~Ek is die goeie herder. Die goeie herder lê sy lewe af vir die [skape].
-2|JHN 15:5|n|I am the [vine]; you are the branches. Apart from me you can do nothing.~Ek is die [wingerdstok]; julle is die lote. Sonder My kan julle niks doen nie.
-2|JHN 11:25|q|I am the [resurrection] and the life. Whoever believes in me will live, even though he dies.~Ek is die [opstanding] en die lewe. Wie in My glo, sal leef, al sterf hy ook.
-2|JHN 1:1|n|In the beginning was the [Word], and the Word was with God, and the Word was God.~In die begin was die [Woord], en die Woord was by God, en die Woord was God.
-2|JHN 13:34|v|A new command I give you: [love] one another as I have loved you.~'n Nuwe gebod gee Ek julle: julle moet mekaar [liefhê] soos Ek julle liefgehad het.
-3|JHN 8:32|a|You will know the truth, and the truth will set you [free].~Julle sal die waarheid ken, en die waarheid sal julle [vry] maak.
-2|JHN 16:33|v|In this world you will have trouble. But take heart! I have [overcome] the world.~In hierdie wêreld sal julle dit moeilik hê. Maar hou moed! Ek het die wêreld [oorwin].
-1|MAT 5:14|n|You are the light of the world. A [city] on a hill cannot be hidden.~Julle is die lig van die wêreld. 'n [Stad] op 'n berg kan nie weggesteek word nie.
-1|MAT 6:33|n|Seek first the [kingdom] of God and his righteousness, and all these things will be given to you as well.~Soek eers die [koninkryk] van God en sy geregtigheid, dan sal al hierdie dinge ook vir julle gegee word.
-1|MAT 7:7|v|Ask and it will be given to you; seek and you will find; [knock] and the door will be opened to you.~Vra en vir julle sal gegee word; soek en julle sal kry; [klop] en vir julle sal oopgemaak word.
-2|MAT 11:28|q|Come to me, all who are weary and carry heavy loads, and I will give you [rest].~Kom na My toe, almal wat moeg en swaar belaai is, en Ek sal julle [rus] gee.
-2|MAT 5:9|p|Blessed are the peacemakers, for they will be called [children] of God.~Geseënd is die vredemakers, want hulle sal [kinders] van God genoem word.
-2|MAT 28:19|p|Go and make [disciples] of all nations.~Gaan maak [dissipels] van al die nasies.
-2|MAT 22:39|p|Love your [neighbour] as yourself.~Jy moet jou [naaste] liefhê soos jouself.
-2|MAT 6:21|n|Where your [treasure] is, there your heart will be also.~Waar jou [skat] is, daar sal jou hart ook wees.
-3|MAT 16:26|n|What good is it to gain the whole world but lose your [soul]?~Wat help dit om die hele wêreld te wen maar jou [siel] te verloor?
-2|MRK 10:45|n|The Son of Man did not come to be served, but to serve, and to give his life as a [ransom] for many.~Die Seun van die mens het nie gekom om gedien te word nie, maar om te dien en sy lewe te gee as [losprys] vir baie.
-2|LUK 2:11|p|Today in the town of David a [Saviour] has been born to you; he is Christ the Lord.~Vandag is in die stad van Dawid vir julle die [Verlosser] gebore; Hy is Christus die Here.
-2|LUK 1:37|a|For nothing is [impossible] with God.~Want niks is vir God [onmoontlik] nie.
-2|ACT 1:8|p|You will receive power when the Holy Spirit comes on you, and you will be my [witnesses].~Julle sal krag ontvang wanneer die Heilige Gees op julle kom, en julle sal my [getuies] wees.
-2|ACT 16:31|v|Believe in the Lord Jesus, and you will be [saved].~Glo in die Here Jesus, en jy sal [gered] word.
-1|ROM 3:23|v|For all have [sinned] and fall short of the glory of God.~Want almal het [gesondig] en kom kort aan die heerlikheid van God.
-2|ROM 6:23|n|For the wages of sin is death, but the [gift] of God is eternal life in Christ Jesus our Lord.~Want die loon van die sonde is die dood, maar die [gawe] van God is die ewige lewe in Christus Jesus ons Here.
-3|ROM 8:1|q|There is now no [condemnation] for those who are in Christ Jesus.~Daar is nou geen [veroordeling] vir dié wat in Christus Jesus is nie.
-2|ROM 12:2|n|Be transformed by the renewing of your [mind].~Laat julle verander deur die vernuwing van julle [denke].
-3|ROM 10:17|v|Faith comes by [hearing], and hearing by the word of Christ.~Geloof kom deur te [hoor], en om te hoor deur die woord van Christus.
-1|1CO 13:13|q|And now these three remain: faith, hope and love. But the greatest of these is [love].~En nou bly geloof, hoop en liefde, hierdie drie. En die grootste hiervan is die [liefde].
-2|1CO 13:4|a|Love is patient, love is [kind].~Die liefde is geduldig, die liefde is [vriendelik].
-2|2CO 5:17|n|If anyone is in Christ, he is a new [creation]. The old has gone, the new has come.~Iemand wat in Christus is, is 'n nuwe [skepping]. Die oue is verby, die nuwe het gekom.
-3|2CO 12:9|q|My grace is sufficient for you, for my power is made perfect in [weakness].~My genade is vir jou genoeg, want my krag word in [swakheid] volmaak.
-3|2CO 5:7|q|For we walk by faith, not by [sight].~Want ons leef deur geloof, nie deur [aanskoue] nie.
-2|GAL 5:22|q|The fruit of the Spirit is love, joy, [peace], patience, kindness, goodness, faithfulness, gentleness and self-control.~Die vrug van die Gees is liefde, blydskap, [vrede], geduld, vriendelikheid, goedheid, getrouheid, sagmoedigheid en selfbeheersing.
-3|GAL 2:20|v|I have been [crucified] with Christ. It is no longer I who live, but Christ who lives in me.~Ek is saam met Christus [gekruisig]. Dit is nie meer ek wat leef nie, maar Christus wat in my leef.
-2|EPH 2:8|q|For by [grace] you have been saved through faith. It is the gift of God.~Want uit [genade] is julle gered, deur geloof. Dit is 'n gawe van God.
-2|EPH 6:11|n|Put on the full [armour] of God, so that you can stand against the schemes of the devil.~Trek die volle [wapenrusting] van God aan, sodat julle kan staande bly teen die planne van die duiwel.
-3|EPH 4:32|v|Be kind to one another, tender-hearted, [forgiving] one another, as God in Christ forgave you.~Wees goed vir mekaar, vol medelye, en [vergewe] mekaar, soos God julle in Christus vergewe het.
-1|PHP 4:13|v|I can do all things through Christ who [strengthens] me.~Ek is tot alles in staat deur Christus wat my [versterk].
-2|PHP 4:6|q|Do not be anxious about anything, but in everything, by prayer and petition, with [thanksgiving], present your requests to God.~Moet oor niks bekommerd wees nie, maar maak in alles julle versoeke aan God bekend deur gebed en smeking, met [danksegging].
-3|PHP 1:6|v|He who began a good work in you will [complete] it by the day of Christ Jesus.~Hy wat 'n goeie werk in julle begin het, sal dit [voltooi] teen die dag van Christus Jesus.
-3|COL 3:23|p|Whatever you do, work at it with all your heart, as working for the [Lord] and not for people.~Wat julle ook al doen, doen dit van harte, soos vir die [Here] en nie vir mense nie.
-2|1TH 5:16|v|Rejoice always, [pray] without ceasing, give thanks in all circumstances.~Wees altyd bly, [bid] sonder ophou, wees in alles dankbaar.
-2|2TI 1:7|q|For God has not given us a spirit of [fear], but of power, love and self-control.~Want God het ons nie 'n gees van [vrees] gegee nie, maar van krag, liefde en selfbeheersing.
-3|2TI 3:16|a|All Scripture is God-breathed and is [useful] for teaching, correcting and training in righteousness.~Die hele Skrif is deur God ingegee en is [nuttig] om te leer, tereg te wys en op te voed in geregtigheid.
-2|HEB 11:1|v|Now faith is being sure of what we hope for and certain of what we do not [see].~Geloof is om seker te wees van die dinge wat ons hoop, en oortuig te wees van die dinge wat ons nie [sien] nie.
-3|HEB 12:2|p|Let us fix our eyes on Jesus, the author and [finisher] of our faith.~Laat ons die oog gevestig hou op Jesus, die Begin en die [Voleinder] van ons geloof.
-3|HEB 13:8|a|Jesus Christ is the [same] yesterday and today and forever.~Jesus Christus is gister en vandag [dieselfde], en tot in ewigheid.
-2|JAS 1:22|p|Be [doers] of the word, and not hearers only.~Wees [daders] van die woord en nie net hoorders nie.
-2|1PE 5:7|v|Cast all your anxiety on him, because he [cares] for you.~Werp al julle bekommernis op Hom, want Hy [sorg] vir julle.
-2|1JN 4:19|v|We love because he first [loved] us.~Ons het lief omdat Hy ons eerste [liefgehad] het.
-2|1JN 1:9|a|If we confess our sins, he is [faithful] and just to forgive us our sins.~As ons ons sondes bely, is Hy [getrou] en regverdig om ons ons sondes te vergewe.
-2|1JN 4:4|a|He who is in you is [greater] than he who is in the world.~Hy wat in julle is, is [groter] as hy wat in die wêreld is.
-2|REV 3:20|n|Look, I stand at the [door] and knock. If anyone hears my voice and opens the door, I will come in.~Kyk, Ek staan by die [deur] en Ek klop. As iemand my stem hoor en die deur oopmaak, sal Ek ingaan.
-2|REV 21:4|n|He will wipe every [tear] from their eyes. There will be no more death or mourning or crying or pain.~Hy sal elke [traan] van hulle oë afvee. Daar sal geen dood, rou, gehuil of pyn meer wees nie.
-3|REV 2:10|n|Be faithful until death, and I will give you the [crown] of life.~Wees getrou tot die dood toe, en Ek sal jou die [kroon] van die lewe gee.
-2|REV 22:13|n|I am the Alpha and the [Omega], the First and the Last, the Beginning and the End.~Ek is die Alfa en die [Omega], die Eerste en die Laaste, die Begin en die Einde.
+1|GEN 1:1|n|In the beginning God created the heavens and the [earth].~In die begin het God die hemel en die [aarde] geskep.|seas; stars; light~see; sterre; lig
+1|PSA 23:1|p|The Lord is my [shepherd]; I shall not want.~Die Here is my [herder]; ek kom niks kort nie.|rock; shield; king~rots; skild; koning
+2|PSA 23:4|n|Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me; your rod and your [staff] comfort me.~Al gaan ek deur 'n donker dal, vrees ek geen kwaad nie, want U is by my; u stok en u [staf] troos my.|sword; hand; voice~swaard; hand; stem
+1|PSA 119:105|n|Your word is a [lamp] to my feet and a light to my path.~U woord is 'n [lamp] vir my voet en 'n lig vir my pad.|shield; guide; fire~skild; gids; vuur
+2|PSA 46:1|q|God is our refuge and [strength], a very present help in trouble.~God is vir ons 'n toevlug en [sterkte], 'n hulp in nood wat altyd daar is.|shield; hope; peace~skild; hoop; vrede
+2|PSA 46:10|a|Be [still], and know that I am God.~Wees [stil], en weet dat Ek God is.|strong; glad; ready~sterk; bly; gereed
+2|PSA 27:1|n|The Lord is my [light] and my salvation; whom shall I fear?~Die Here is my [lig] en my redding; vir wie sou ek bang wees?|rock; shield; hope~rots; skild; hoop
+2|PSA 51:10|n|Create in me a clean [heart], O God.~Skep vir my 'n rein [hart], o God.|spirit; mind; soul~gees; verstand; siel
+2|PSA 121:1|n|I lift up my eyes to the [hills]. Where does my help come from?~Ek slaan my oë op na die [berge]. Waar sal my hulp vandaan kom?|heavens; stars; temple~hemel; sterre; tempel
+2|PSA 118:24|v|This is the day the Lord has made; let us [rejoice] and be glad in it.~Dit is die dag wat die Here gemaak het; laat ons daaroor [juig] en bly wees.|sing; rest; pray~sing; rus; bid
+2|PSA 34:8|a|Taste and see that the Lord is [good].~Proe en sien dat die Here [goed] is.|great; near; holy~groot; naby; heilig
+2|PSA 19:1|q|The heavens declare the [glory] of God.~Die hemel vertel van die [heerlikheid] van God.|power; love; name~krag; liefde; Naam
+3|PSA 139:14|v|I praise you, for I am fearfully and wonderfully [made].~Ek loof U, want ek is op 'n wonderbaarlike manier [gemaak].|saved; led; kept~gered; gelei; bewaar
+3|PSA 90:12|n|Teach us to number our [days], that we may gain a heart of wisdom.~Leer ons om ons [dae] te tel, sodat ons 'n wyse hart kan kry.|steps; sins; blessings~treë; sondes; seëninge
+3|PSA 103:12|n|As far as the east is from the [west], so far has he removed our sins from us.~So ver as die ooste van die [weste] af is, so ver verwyder Hy ons sondes van ons.|north; south; sea~noorde; suide; see
+1|PRO 3:5|q|Trust in the Lord with all your heart, and do not lean on your own [understanding].~Vertrou op die Here met jou hele hart, en moenie op jou eie [insig] staatmaak nie.|strength; wealth; plans~krag; rykdom; planne
+2|PRO 22:6|a|Train up a child in the way he should go, and when he is [old] he will not turn from it.~Leer 'n kind die pad wat hy moet loop, en as hy [oud] is, sal hy nie daarvan afwyk nie.|grown; wise; alone~groot; wys; alleen
+2|PRO 15:1|q|A gentle answer turns away [anger], but a harsh word stirs it up.~'n Sagte antwoord laat [woede] bedaar, maar 'n harde woord maak dit erger.|fear; shame; sorrow~vrees; skaamte; hartseer
+2|PRO 9:10|q|The fear of the Lord is the beginning of [wisdom].~Die vrees van die Here is die begin van [wysheid].|faith; peace; joy~geloof; vrede; vreugde
+3|PRO 27:17|n|As iron sharpens [iron], so one person sharpens another.~Soos yster [yster] slyp, so slyp een mens 'n ander.|stone; steel; wood~klip; staal; hout
+3|PRO 18:10|n|The name of the Lord is a strong [tower]; the righteous run to it and are safe.~Die Naam van die Here is 'n sterk [toring]; die regverdige hardloop daarheen en is veilig.|wall; shield; rock~muur; skild; rots
+2|ECC 3:1|n|For everything there is a [season], and a time for every purpose under heaven.~Vir alles is daar 'n [seisoen], en 'n tyd vir elke saak onder die hemel.|reason; reward; plan~rede; beloning; plan
+2|ISA 40:31|n|Those who wait on the Lord will renew their strength; they will rise up on wings like [eagles].~Dié wat op die Here wag, kry nuwe krag; hulle styg op met vlerke soos [arende].|doves; angels; swallows~duiwe; engele; swaels
+2|ISA 9:6|p|For to us a child is born, and he will be called Wonderful [Counsellor], Mighty God, Everlasting Father, Prince of Peace.~Vir ons is 'n Kind gebore, en Hy sal genoem word: Wonderbare [Raadsman], Magtige God, Ewige Vader, Vredevors.|Shepherd; Teacher; King~Herder; Leermeester; Koning
+2|ISA 53:5|v|He was wounded for our transgressions, and by his wounds we are [healed].~Hy is ter wille van ons oortredings deurboor, en deur sy wonde is ons [genees].|saved; freed; forgiven~gered; bevry; vergewe
+3|ISA 55:8|n|For my thoughts are not your [thoughts], neither are your ways my ways, says the Lord.~Want my gedagtes is nie julle [gedagtes] nie, en julle weë is nie my weë nie, sê die Here.|plans; words; dreams~planne; woorde; drome
+2|JER 29:11|q|For I know the plans I have for you, plans for good and not for harm, to give you a future and a [hope].~Want Ek weet watter planne Ek vir julle het, planne vir voorspoed en nie vir onheil nie, om vir julle 'n toekoms en 'n [hoop] te gee.|home; name; blessing~tuiste; naam; seën
+3|LAM 3:22|n|His mercies never come to an end; they are new every [morning].~Daar kom geen einde aan sy ontferming nie; dit is elke [oggend] nuut.|evening; season; year~aand; seisoen; jaar
+3|MIC 6:8|a|What does the Lord require of you? To do justly, to love mercy, and to walk [humbly] with your God.~Wat vra die Here van jou? Om reg te doen, genade lief te hê en [nederig] met jou God te wandel.|boldly; daily; faithfully~moedig; daagliks; getrou
+2|JOS 1:9|a|Be strong and [courageous]. Do not be afraid, for the Lord your God is with you wherever you go.~Wees sterk en [dapper]. Moenie bang wees nie, want die Here jou God is by jou waar jy ook al gaan.|patient; humble; wise~geduldig; nederig; wys
+2|JOS 24:15|v|Choose this day whom you will [serve].~Kies vandag wie julle wil [dien].|follow; trust; fear~volg; vertrou; vrees
+3|NUM 6:24|v|The Lord bless you and [keep] you.~Die Here sal jou seën en jou [bewaar].|lead; heal; hear~lei; genees; hoor
+3|HAB 2:4|q|The righteous will live by [faith].~Die regverdige sal deur [geloof] leef.|grace; hope; love~genade; hoop; liefde
+1|JHN 3:16|n|For God so loved the [world] that he gave his only Son, that whoever believes in him should not perish but have eternal life.~Want so lief het God die [wêreld] gehad dat Hy sy enigste Seun gegee het, sodat elkeen wat in Hom glo, nie verlore gaan nie maar die ewige lewe het.|church; nations; people~kerk; nasies; mense
+1|JHN 14:6|q|I am the way, the [truth] and the life. No one comes to the Father except through me.~Ek is die weg, die [waarheid] en die lewe. Niemand kom na die Vader behalwe deur My nie.|light; door; hope~lig; deur; hoop
+1|JHN 6:35|n|I am the [bread] of life. Whoever comes to me will never go hungry.~Ek is die [brood] van die lewe. Wie na My toe kom, sal nooit weer honger kry nie.|water; light; tree~water; lig; boom
+2|JHN 10:11|n|I am the good shepherd. The good shepherd lays down his life for the [sheep].~Ek is die goeie herder. Die goeie herder lê sy lewe af vir die [skape].|lost; world; friends~verlorenes; wêreld; vriende
+2|JHN 15:5|n|I am the [vine]; you are the branches. Apart from me you can do nothing.~Ek is die [wingerdstok]; julle is die lote. Sonder My kan julle niks doen nie.|tree; root; gardener~boom; wortel; tuinier
+2|JHN 11:25|q|I am the [resurrection] and the life. Whoever believes in me will live, even though he dies.~Ek is die [opstanding] en die lewe. Wie in My glo, sal leef, al sterf hy ook.|way; truth; light~weg; waarheid; lig
+2|JHN 1:1|n|In the beginning was the [Word], and the Word was with God, and the Word was God.~In die begin was die [Woord], en die Woord was by God, en die Woord was God.|Light; Spirit; Son~Lig; Gees; Seun
+2|JHN 13:34|v|A new command I give you: [love] one another as I have loved you.~'n Nuwe gebod gee Ek julle: julle moet mekaar [liefhê] soos Ek julle liefgehad het.|serve; forgive; help~dien; vergewe; help
+3|JHN 8:32|a|You will know the truth, and the truth will set you [free].~Julle sal die waarheid ken, en die waarheid sal julle [vry] maak.|apart; right; straight~heilig; reg; sterk
+2|JHN 16:33|v|In this world you will have trouble. But take heart! I have [overcome] the world.~In hierdie wêreld sal julle dit moeilik hê. Maar hou moed! Ek het die wêreld [oorwin].|loved; saved; judged~liefgehad; gered; geoordeel
+1|MAT 5:14|n|You are the light of the world. A [city] on a hill cannot be hidden.~Julle is die lig van die wêreld. 'n [Stad] op 'n berg kan nie weggesteek word nie.|lamp; tower; fire~Lamp; Toring; Vuur
+1|MAT 6:33|n|Seek first the [kingdom] of God and his righteousness, and all these things will be given to you as well.~Soek eers die [koninkryk] van God en sy geregtigheid, dan sal al hierdie dinge ook vir julle gegee word.|will; face; word~wil; aangesig; woord
+1|MAT 7:7|v|Ask and it will be given to you; seek and you will find; [knock] and the door will be opened to you.~Vra en vir julle sal gegee word; soek en julle sal kry; [klop] en vir julle sal oopgemaak word.|wait; pray; call~wag; bid; roep
+2|MAT 11:28|q|Come to me, all who are weary and carry heavy loads, and I will give you [rest].~Kom na My toe, almal wat moeg en swaar belaai is, en Ek sal julle [rus] gee.|peace; strength; hope~vrede; krag; hoop
+2|MAT 5:9|p|Blessed are the peacemakers, for they will be called [children] of God.~Geseënd is die vredemakers, want hulle sal [kinders] van God genoem word.|friends; servants; people~vriende; dienaars; mense
+2|MAT 28:19|p|Go and make [disciples] of all nations.~Gaan maak [dissipels] van al die nasies.|friends; servants; witnesses~vriende; dienaars; getuies
+2|MAT 22:39|p|Love your [neighbour] as yourself.~Jy moet jou [naaste] liefhê soos jouself.|brother; enemy; family~broer; vyand; familie
+2|MAT 6:21|n|Where your [treasure] is, there your heart will be also.~Waar jou [skat] is, daar sal jou hart ook wees.|home; faith; mind~huis; geloof; denke
+3|MAT 16:26|n|What good is it to gain the whole world but lose your [soul]?~Wat help dit om die hele wêreld te wen maar jou [siel] te verloor?|faith; family; name~geloof; familie; naam
+2|MRK 10:45|n|The Son of Man did not come to be served, but to serve, and to give his life as a [ransom] for many.~Die Seun van die mens het nie gekom om gedien te word nie, maar om te dien en sy lewe te gee as [losprys] vir baie.|gift; sign; lesson~geskenk; teken; les
+2|LUK 2:11|p|Today in the town of David a [Saviour] has been born to you; he is Christ the Lord.~Vandag is in die stad van Dawid vir julle die [Verlosser] gebore; Hy is Christus die Here.|King; Prophet; Shepherd~Koning; Profeet; Herder
+2|LUK 1:37|a|For nothing is [impossible] with God.~Want niks is vir God [onmoontlik] nie.|hidden; lost; forgotten~verborge; verlore; vergete
+2|ACT 1:8|p|You will receive power when the Holy Spirit comes on you, and you will be my [witnesses].~Julle sal krag ontvang wanneer die Heilige Gees op julle kom, en julle sal my [getuies] wees.|servants; friends; disciples~dienaars; vriende; dissipels
+2|ACT 16:31|v|Believe in the Lord Jesus, and you will be [saved].~Glo in die Here Jesus, en jy sal [gered] word.|healed; blessed; freed~genees; geseën; bevry
+1|ROM 3:23|v|For all have [sinned] and fall short of the glory of God.~Want almal het [gesondig] en kom kort aan die heerlikheid van God.|failed; strayed; doubted~gefaal; afgedwaal; getwyfel
+2|ROM 6:23|n|For the wages of sin is death, but the [gift] of God is eternal life in Christ Jesus our Lord.~Want die loon van die sonde is die dood, maar die [gawe] van God is die ewige lewe in Christus Jesus ons Here.|promise; grace; will~belofte; genade; wil
+3|ROM 8:1|q|There is now no [condemnation] for those who are in Christ Jesus.~Daar is nou geen [veroordeling] vir dié wat in Christus Jesus is nie.|fear; shame; darkness~vrees; skaamte; duisternis
+2|ROM 12:2|n|Be transformed by the renewing of your [mind].~Laat julle verander deur die vernuwing van julle [denke].|heart; spirit; faith~hart; gees; geloof
+3|ROM 10:17|n|Faith comes by hearing, and hearing by the [word] of Christ.~Geloof kom deur te hoor, en om te hoor deur die [woord] van Christus.|grace; Spirit; love~genade; Gees; liefde
+1|1CO 13:13|q|And now these three remain: faith, hope and love. But the greatest of these is [love].~En nou bly geloof, hoop en liefde, hierdie drie. En die grootste hiervan is die [liefde].|faith; hope; joy~geloof; hoop; vreugde
+2|1CO 13:4|a|Love is patient, love is [kind].~Die liefde is geduldig, die liefde is [vriendelik].|strong; brave; wise~sterk; dapper; wys
+2|2CO 5:17|n|If anyone is in Christ, he is a new [creation]. The old has gone, the new has come.~Iemand wat in Christus is, is 'n nuwe [skepping]. Die oue is verby, die nuwe het gekom.|temple; servant; child~tempel; dienaar; kind
+3|2CO 12:9|q|My grace is sufficient for you, for my power is made perfect in [weakness].~My genade is vir jou genoeg, want my krag word in [swakheid] volmaak.|faith; trouble; silence~geloof; nood; stilte
+3|2CO 5:7|q|For we walk by faith, not by [sight].~Want ons leef deur geloof, nie deur [aanskoue] nie.|works; fear; strength~werke; vrees; krag
+2|GAL 5:22|q|The fruit of the Spirit is love, joy, [peace], patience, kindness, goodness, faithfulness, gentleness and self-control.~Die vrug van die Gees is liefde, blydskap, [vrede], geduld, vriendelikheid, goedheid, getrouheid, sagmoedigheid en selfbeheersing.|hope; wisdom; courage~hoop; wysheid; moed
+3|GAL 2:20|v|I have been [crucified] with Christ. It is no longer I who live, but Christ who lives in me.~Ek is saam met Christus [gekruisig]. Dit is nie meer ek wat leef nie, maar Christus wat in my leef.|raised; buried; sent~opgewek; begrawe; gestuur
+2|EPH 2:8|q|For by [grace] you have been saved through faith. It is the gift of God.~Want uit [genade] is julle gered, deur geloof. Dit is 'n gawe van God.|love; works; obedience~liefde; werke; gehoorsaamheid
+2|EPH 6:11|n|Put on the full [armour] of God, so that you can stand against the schemes of the devil.~Trek die volle [wapenrusting] van God aan, sodat julle kan staande bly teen die planne van die duiwel.|strength; glory; robe~krag; heerlikheid; kleed
+3|EPH 4:32|p|Be kind to one another, tender-hearted, forgiving one another, as God in [Christ] forgave you.~Wees goed vir mekaar, vol medelye, en vergewe mekaar, soos God julle in [Christus] vergewe het.|love; mercy; grace~liefde; barmhartigheid; genade
+1|PHP 4:13|v|I can do all things through Christ who [strengthens] me.~Ek is tot alles in staat deur Christus wat my [versterk].|loves; saves; leads~liefhet; red; lei
+2|PHP 4:6|q|Do not be anxious about anything, but in everything, by prayer and petition, with [thanksgiving], present your requests to God.~Moet oor niks bekommerd wees nie, maar maak in alles julle versoeke aan God bekend deur gebed en smeking, met [danksegging].|joy; patience; boldness~vreugde; geduld; vrymoedigheid
+3|PHP 1:6|v|He who began a good work in you will [complete] it by the day of Christ Jesus.~Hy wat 'n goeie werk in julle begin het, sal dit [voltooi] teen die dag van Christus Jesus.|test; bless; reward~toets; seën; beloon
+3|COL 3:23|p|Whatever you do, work at it with all your heart, as working for the [Lord] and not for people.~Wat julle ook al doen, doen dit van harte, soos vir die [Here] en nie vir mense nie.|King; church; kingdom~Koning; kerk; koninkryk
+2|1TH 5:16|v|Rejoice always, [pray] without ceasing, give thanks in all circumstances.~Wees altyd bly, [bid] sonder ophou, wees in alles dankbaar.|sing; give; work~sing; gee; werk
+2|2TI 1:7|q|For God has not given us a spirit of [fear], but of power, love and self-control.~Want God het ons nie 'n gees van [vrees] gegee nie, maar van krag, liefde en selfbeheersing.|doubt; pride; anger~twyfel; trots; woede
+3|2TI 3:16|a|All Scripture is God-breathed and is [useful] for teaching, correcting and training in righteousness.~Die hele Skrif is deur God ingegee en is [nuttig] om te leer, tereg te wys en op te voed in geregtigheid.|enough; given; written~genoeg; gegee; geskryf
+2|HEB 11:1|v|Now faith is being sure of what we hope for and certain of what we do not [see].~Geloof is om seker te wees van die dinge wat ons hoop, en oortuig te wees van die dinge wat ons nie [sien] nie.|know; have; understand~weet; het; verstaan
+3|HEB 12:2|p|Let us fix our eyes on Jesus, the author and [finisher] of our faith.~Laat ons die oog gevestig hou op Jesus, die Begin en die [Voleinder] van ons geloof.|keeper; teacher; judge~Bewaarder; Leermeester; Regter
+3|HEB 13:8|a|Jesus Christ is the [same] yesterday and today and forever.~Jesus Christus is gister en vandag [dieselfde], en tot in ewigheid.|Lord; King; Saviour~Here; Koning; Verlosser
+2|JAS 1:22|p|Be [doers] of the word, and not hearers only.~Wees [daders] van die woord en nie net hoorders nie.|readers; teachers; lovers~lesers; leraars; liefhebbers
+2|1PE 5:7|v|Cast all your anxiety on him, because he [cares] for you.~Werp al julle bekommernis op Hom, want Hy [sorg] vir julle.|waits; fights; prays~wag; veg; bid
+2|1JN 4:19|v|We love because he first [loved] us.~Ons het lief omdat Hy ons eerste [liefgehad] het.|chose; called; saved~gekies; geroep; gered
+2|1JN 1:9|a|If we confess our sins, he is [faithful] and just to forgive us our sins.~As ons ons sondes bely, is Hy [getrou] en regverdig om ons ons sondes te vergewe.|able; ready; patient~magtig; gereed; geduldig
+2|1JN 4:4|a|He who is in you is [greater] than he who is in the world.~Hy wat in julle is, is [groter] as hy wat in die wêreld is.|wiser; older; higher~wyser; ouer; hoër
+2|REV 3:20|v|Look, I stand at the door and [knock]. If anyone hears my voice and opens the door, I will come in.~Kyk, Ek staan by die deur en Ek [klop]. As iemand my stem hoor en die deur oopmaak, sal Ek ingaan.|wait; call; watch~wag; roep; kyk
+2|REV 21:4|n|He will wipe every tear from their eyes. There will be no more [death] or mourning or crying or pain.~Hy sal elke traan van hulle oë afvee. Daar sal geen [dood], rou, gehuil of pyn meer wees nie.|war; hunger; night~oorlog; honger; nag
+3|REV 2:10|n|Be faithful until death, and I will give you the [crown] of life.~Wees getrou tot die dood toe, en Ek sal jou die [kroon] van die lewe gee.|tree; water; bread~boom; water; brood
+2|REV 22:13|n|I am the Alpha and the [Omega], the First and the Last, the Beginning and the End.~Ek is die Alfa en die [Omega], die Eerste en die Laaste, die Begin en die Einde.|Amen; Beta; Delta~Amen; Beta; Delta
 `);
 
 LD.add('names', `
@@ -1391,6 +1506,19 @@ LD.add('emoji', `
 2|REV 21|🏙️ ✨ ⬇️ 👰|The new Jerusalem~Die nuwe Jerusalem
 3|REV 5|🐑 📜 7️⃣ 👑|The Lamb opens the scroll~Die Lam maak die boekrol oop
 2|REV 3:20|🚪 ✊ 👂 🍽️|Jesus stands at the door and knocks~Jesus staan by die deur en klop
+3|NUM 21:9|🐍 🪵 👀 🙌|The bronze snake on the pole~Die koperslang op die paal
+3|2KI 6:6|🪓 💧 🌿 ⬆️|The floating axe head~Die bylkop wat dryf
+3|JDG 4:21|⛺ 🥛 😴 🔨|Jael and Sisera~Jael en Sisera
+3|ACT 5|💰 🤥 ⚰️ ⚰️|Ananias and Sapphira~Ananias en Saffira
+3|2SA 6:6|📦 🐂 ✋ ⚡|Uzzah touches the ark~Ussa raak aan die ark
+3|ACT 28:3|🏝️ 🔥 🐍 ✋|Paul and the snake on Malta~Paulus en die slang op Malta
+3|MAT 17:27|🎣 🐟 🪙 👄|The coin in the fish's mouth~Die muntstuk in die vis se bek
+3|NUM 16|🌍 👄 👥 ⬇️|Korah's rebellion~Korag se opstand
+3|1SA 5|📦 🗿 ⬇️ 😨|The ark in Dagon's temple~Die ark in Dagon se tempel
+3|2KI 2:23|👨‍🦲 🧒 🧒 🐻 🐻|Elisha and the bears~Elisa en die bere
+3|LUK 16:19|🤵 🍽️ 🚪 🤕 🐕|The rich man and Lazarus~Die ryk man en Lasarus
+3|GEN 14:18|🍞 🍷 👑 🤝|Melchizedek blesses Abram~Melgisedek seën Abram
+3|JDG 15:15|🦴 💪 👥 👥|Samson and the jawbone~Simson en die kakebeen
 `);
 
 LD.add('tf', `
@@ -1842,6 +1970,30 @@ LD.add('deep', `
 2|JHN 14:2|What does Jesus say he is going to prepare, in John 14?~Wat sê Jesus gaan Hy voorberei, in Johannes 14?|A place for his followers in his Father's house~'n Plek vir sy volgelinge in sy Vader se huis|A new temple in Jerusalem~'n Nuwe tempel in Jerusalem|An army~'n Leër|A feast in Galilee~'n Fees in Galilea
 2|JHN 14:27|What does Jesus leave with his disciples in John 14:27?~Wat laat Jesus vir sy dissipels in Johannes 14:27?|His peace~Sy vrede|His cloak~Sy mantel|His money bag~Sy geldsak|His boat~Sy boot
 2|JHN 15:13|What is the greatest love, according to John 15:13?~Wat is die grootste liefde, volgens Johannes 15:13?|To lay down your life for your friends~Om jou lewe vir jou vriende af te lê|To give to the temple~Om vir die tempel te gee|To pray all night~Om heelnag te bid|To travel far~Om ver te reis
+# Easy faith questions with short answers
+1|1JN 4:8|How does 1 John 4:8 describe God in one word?~Hoe beskryf 1 Johannes 4:8 God in een woord?|Love~Liefde|Power~Krag|Law~Wet|Mystery~Geheimenis|"God is love." Everything he does comes from that love.~"God is liefde." Alles wat Hy doen, kom uit daardie liefde.
+1|JHN 3:16|What did God give because he loved the world so much?~Wat het God gegee omdat Hy die wêreld so liefgehad het?|His only Son~Sy enigste Seun|The Ten Commandments~Die Tien Gebooie|The promised land~Die beloofde land|A great temple~'n Groot tempel|Whoever believes in him will not perish but have eternal life.~Elkeen wat in Hom glo, sal nie verlore gaan nie maar die ewige lewe hê.
+1|LUK 2:11|What do Christians celebrate at Christmas?~Wat vier Christene met Kersfees?|The birth of Jesus~Die geboorte van Jesus|The end of the flood~Die einde van die vloed|The giving of the law~Die gee van die wet|The fall of Jericho~Die val van Jerigo|The angel said: "Today a Saviour has been born to you."~Die engel het gesê: "Vandag is vir julle die Verlosser gebore."
+1|MAT 28:6|What do Christians celebrate on Easter Sunday?~Wat vier Christene op Paassondag?|Jesus rose from the dead~Jesus het opgestaan|Jesus was born~Jesus is gebore|Jesus was baptised~Jesus is gedoop|Jesus healed a man~Jesus het 'n man genees|"He is not here. He has risen, just as he said."~"Hy is nie hier nie. Hy het opgestaan, soos Hy gesê het."
+1|1CO 15:3|Why did Christ die, according to 1 Corinthians 15?~Hoekom het Christus gesterf, volgens 1 Korintiërs 15?|For our sins~Vir ons sondes|For his own sins~Vir sy eie sondes|To please Rome~Om Rome tevrede te stel|To become famous~Om beroemd te word|"Christ died for our sins according to the Scriptures." This is the heart of the good news.~"Christus het vir ons sondes gesterf volgens die Skrifte." Dit is die hart van die goeie nuus.
+1|JHN 10:11|Who called himself the good shepherd?~Wie het Homself die goeie herder genoem?|Jesus|David~Dawid|Moses|Abel|The good shepherd lays down his life for the sheep.~Die goeie herder lê sy lewe af vir die skape.
+1|LUK 11:1|Who taught his followers the Lord's Prayer?~Wie het sy volgelinge die Onse Vader geleer?|Jesus|Peter~Petrus|Moses|David~Dawid|A disciple asked, "Lord, teach us to pray." The prayer is in Matthew 6 and Luke 11.~'n Dissipel het gevra: "Here, leer ons bid." Die gebed staan in Matteus 6 en Lukas 11.
+1|DEU 6:4|How many gods are there, according to the Bible?~Hoeveel gode is daar volgens die Bybel?|One~Een|Two~Twee|Twelve~Twaalf|Many~Baie|"Hear, O Israel: The Lord our God, the Lord is one."~"Luister, Israel: Die Here ons God, die Here is een."
+1|1TH 5:17|What is prayer?~Wat is gebed?|Talking with God~Om met God te praat|Reading out loud~Om hardop te lees|Singing a psalm~Om 'n psalm te sing|Giving money~Om geld te gee|Paul says to pray without ceasing. A prayer can be one short sentence.~Paulus sê ons moet sonder ophou bid. 'n Gebed kan een kort sin wees.
+1|ROM 3:23|What does the Bible call the wrong we do against God?~Wat noem die Bybel die verkeerde dinge wat ons teen God doen?|Sin~Sonde|Law~Wet|Fate~Die noodlot|Custom~Gewoonte|"All have sinned and fall short of the glory of God."~"Almal het gesondig en kom kort aan die heerlikheid van God."
+1|GEN 9:11|What did God promise Noah after the flood?~Wat het God ná die vloed vir Noag belowe?|No flood like it again~Nooit weer so 'n vloed|No winter again~Nooit weer winter|A crown of gold~'n Kroon van goud|A new ark~'n Nuwe ark|The rainbow is the sign of this promise.~Die reënboog is die teken van hierdie belofte.
+1|MRK 10:45|What did Jesus say he came to do?~Wat het Jesus gesê het Hy kom doen?|To serve~Om te dien|To be served~Om gedien te word|To rule Rome~Om oor Rome te heers|To judge kings~Om konings te oordeel|He came to serve and to give his life as a ransom for many.~Hy het gekom om te dien en sy lewe te gee as losprys vir baie.
+1|MAT 7:24|In Jesus' story, on what did the wise man build his house?~Waarop het die wyse man in Jesus se verhaal sy huis gebou?|On rock~Op rots|On sand~Op sand|On a hill~Op 'n heuwel|By a river~Langs 'n rivier|The rock is to hear the words of Jesus and to do them.~Die rots is om Jesus se woorde te hoor en dit te doen.
+1|LUK 15:4|In Jesus' story, what does the shepherd do when one of his hundred sheep is lost?~Wat doen die herder in Jesus se verhaal as een van sy honderd skape wegraak?|He looks for it~Hy soek dit|He buys another one~Hy koop 'n ander een|He waits at home~Hy wag by die huis|He counts again~Hy tel weer|There is joy in heaven over one sinner who turns back.~Daar is blydskap in die hemel oor een sondaar wat terugdraai.
+1|EXO 20:8|Which day did God tell Israel to keep holy?~Watter dag moes Israel volgens God heilig hou?|The Sabbath~Die Sabbat|The new moon~Die nuwemaan|The first day~Die eerste dag|Market day~Markdag|The Sabbath was a day of rest, like God's rest on the seventh day.~Die Sabbat was 'n rusdag, soos God se rus op die sewende dag.
+1|JHN 14:2|What did Jesus say he was going to prepare for his followers?~Wat het Jesus gesê gaan Hy vir sy volgelinge voorberei?|A place~'n Plek|A feast~'n Fees|A boat~'n Boot|An army~'n Leër|"In my Father's house are many rooms." He promised to come back for them.~"In die huis van my Vader is daar baie kamers." Hy het belowe om hulle te kom haal.
+1|ACT 1:11|What did the angels say Jesus will do one day?~Wat het die engele gesê sal Jesus eendag doen?|Come back~Terugkom|Stay away for good~Vir altyd wegbly|Build a tower~'n Toring bou|Become an angel~'n Engel word|"This same Jesus will come back in the same way you saw him go."~"Hierdie selfde Jesus sal terugkom op dieselfde manier as wat julle Hom sien weggaan het."
+1|LUK 10:37|What did Jesus say after the story of the good Samaritan?~Wat het Jesus ná die verhaal van die barmhartige Samaritaan gesê?|Go and do the same~Gaan doen dieselfde|Stay away from robbers~Bly weg van rowers|Travel in groups~Reis in groepe|Trust no one~Vertrou niemand|A neighbour is anyone who needs our help.~'n Naaste is enigiemand wat ons hulp nodig het.
+1|MAT 1:21|Why was Mary's son given the name Jesus?~Hoekom het Maria se seun die naam Jesus gekry?|He saves his people~Hy red sy volk|He was born at night~Hy is snags gebore|It was his father's name~Dit was sy pa se naam|It means king~Dit beteken koning|"He will save his people from their sins."~"Hy sal sy volk van hulle sondes red."
+1|ACT 2:4|Who came on the believers at Pentecost?~Wie het met Pinkster op die gelowiges gekom?|The Holy Spirit~Die Heilige Gees|The angel Gabriel~Die engel Gabriël|The prophet Elijah~Die profeet Elia|King David~Koning Dawid|About three thousand people believed that day.~Omtrent drieduisend mense het daardie dag tot geloof gekom.
+1|JHN 13:35|How will people know who the disciples of Jesus are?~Hoe sal mense weet wie Jesus se dissipels is?|By their love~Aan hulle liefde|By their clothes~Aan hulle klere|By their money~Aan hulle geld|By their songs~Aan hulle liedere|"Everyone will know that you are my disciples, if you love one another."~"Almal sal weet dat julle my dissipels is, as julle mekaar liefhet."
+1|EPH 6:1|What does Ephesians 6 tell children to do?~Wat sê Efesiërs 6 moet kinders doen?|Obey their parents~Hulle ouers gehoorsaam|Teach their parents~Hulle ouers leer|Leave home early~Vroeg die huis verlaat|Work in the fields~Op die lande werk|"Children, obey your parents in the Lord, for this is right."~"Kinders, wees gehoorsaam aan julle ouers in die Here, want dit is reg."
+1|MAT 5:16|What should people see when your light shines?~Wat moet mense sien wanneer jou lig skyn?|Your good deeds~Jou goeie werke|Your fine house~Jou mooi huis|Your strength~Jou krag|Your learning~Jou geleerdheid|Then they will give glory to your Father in heaven.~Dan sal hulle julle Vader in die hemel eer.
 `);
 
 LD.add('tf', `
@@ -1868,6 +2020,25 @@ LD.add('tf', `
 3|2PE 3:15|T|Peter's second letter mentions the letters of Paul.~Petrus se tweede brief verwys na die briewe van Paulus.
 2|1CO 13:13|F|1 Corinthians 13 says faith is the greatest of the three that remain.~1 Korintiërs 13 sê geloof is die grootste van die drie wat bly.|The greatest is love.~Die grootste is die liefde.
 2|ACT 8:1|F|After Stephen died, all the believers stayed safely in Jerusalem.~Ná Stefanus se dood het al die gelowiges veilig in Jerusalem gebly.|They were scattered, and they preached wherever they went.~Hulle is verstrooi, en hulle het gepreek waar hulle ook al gekom het.
+# Easy statements
+1|-|T|The Bible has two main parts, the Old Testament and the New Testament.~Die Bybel het twee hoofdele, die Ou Testament en die Nuwe Testament.
+1|MAT 1:1|T|Matthew is the first book of the New Testament.~Matteus is die eerste boek van die Nuwe Testament.
+1|-|F|The Bible has 100 books.~Die Bybel het 100 boeke.|It has 66 books.~Dit het 66 boeke.
+1|LUK 2:7|T|The baby Jesus was laid in a manger.~Die baba Jesus is in 'n krip neergelê.
+1|EXO 20|F|God gave Moses twelve commandments on the mountain.~God het vir Moses twaalf gebooie op die berg gegee.|There are ten.~Daar is tien.
+1|JHN 2:11|F|The first miracle of Jesus was walking on water.~Jesus se eerste wonderwerk was om op water te loop.|He first turned water into wine at Cana.~Hy het eers water in wyn verander by Kana.
+1|1SA 17:49|F|David struck Goliath down with a spear.~Dawid het Goliat met 'n spies platgeslaan.|He used a sling and a stone.~Hy het 'n slingervel en 'n klip gebruik.
+1|DAN 6|F|Daniel was thrown to the lions for stealing.~Daniël is vir die leeus gegooi omdat hy gesteel het.|He was thrown in for praying to God.~Hy is ingegooi omdat hy tot God gebid het.
+1|JON 1:3|T|Jonah first tried to run away from God.~Jona het eers probeer om van God af weg te hardloop.
+1|REV 22|T|Revelation is the last book of the Bible.~Openbaring is die laaste boek van die Bybel.
+1|MAT 28|F|Jesus rose from the dead on the seventh day.~Jesus het op die sewende dag uit die dood opgestaan.|He rose on the third day.~Hy het op die derde dag opgestaan.
+1|GEN 3|T|A serpent tempted Eve in the garden.~'n Slang het Eva in die tuin versoek.
+1|EXO 14|T|Israel walked through the Red Sea on dry ground.~Israel het op droë grond deur die Rooi See geloop.
+1|MAT 4:2|T|Jesus fasted for forty days in the wilderness.~Jesus het veertig dae lank in die woestyn gevas.
+1|GEN 6:14|T|Noah built the ark because God told him to.~Noag het die ark gebou omdat God hom so beveel het.
+1|ACT 9|F|Paul was one of the twelve disciples who walked with Jesus.~Paulus was een van die twaalf dissipels wat saam met Jesus geloop het.|He met the risen Jesus later, on the road to Damascus.~Hy het die opgestane Jesus later op die pad na Damaskus ontmoet.
+1|LUK 2:4|T|Jesus was born in Bethlehem.~Jesus is in Betlehem gebore.
+1|GEN 1:27|F|God made people before he made light.~God het mense gemaak voor Hy lig gemaak het.|Light came on the first day and people on the sixth.~Lig het op die eerste dag gekom en mense op die sesde.
 `);
 
 LD.add('num', `
@@ -1890,17 +2061,28 @@ LD.add('bookq', `
 `);
 
 LD.add('verse', `
-2|REV 1:8|p|"I am the Alpha and the Omega," says the Lord God, "who is and who was and who is to come, the [Almighty]."~"Ek is die Alfa en die Omega," sê die Here God, "wat is en wat was en wat kom, die [Almagtige]."
-2|REV 4:11|v|You are worthy, our Lord and God, to receive glory and honour and power, for you [created] all things.~U is waardig, ons Here en God, om die heerlikheid en die eer en die mag te ontvang, want U het alles [geskep].
-3|REV 12:11|n|They overcame him by the blood of the Lamb and by the word of their [testimony].~Hulle het hom oorwin deur die bloed van die Lam en deur die woord van hulle [getuienis].
-2|REV 22:20|v|He who testifies to these things says, "Surely I am coming soon." Amen. [Come], Lord Jesus.~Hy wat dit getuig, sê: "Ja, Ek kom gou." Amen. [Kom], Here Jesus.
-2|PSA 37:4|v|Delight yourself in the Lord, and he will [give] you the desires of your heart.~Verlustig jou in die Here, en Hy sal jou [gee] wat jou hart begeer.
-2|PSA 56:3|v|When I am afraid, I put my [trust] in you.~Wanneer ek bang is, [vertrou] ek op U.
-2|PSA 100:3|p|Know that the Lord is God. It is he who made us, and we are his [people], the sheep of his pasture.~Weet dat die Here God is. Hy het ons gemaak, en ons is sy [volk], die skape van sy weiveld.
-2|PSA 145:8|a|The Lord is [gracious] and compassionate, slow to anger and rich in love.~Die Here is [genadig] en barmhartig, lankmoedig en vol liefde.
-2|PRO 16:9|n|In their hearts people plan their course, but the Lord establishes their [steps].~'n Mens beplan sy pad in sy hart, maar die Here bepaal sy [treë].
-3|PRO 4:23|v|Above all else, [guard] your heart, for everything you do flows from it.~Bo alles, [bewaak] jou hart, want alles wat jy doen, vloei daaruit.
-3|JOB 19:25|p|I know that my [Redeemer] lives, and that in the end he will stand on the earth.~Ek weet dat my [Losser] leef, en dat Hy uiteindelik op die aarde sal staan.
+# The last field holds three wrong words for the gap, English then Afrikaans. Each one fits the sentence.
+1|PSA 136:1|a|Give thanks to the Lord, for he is [good]. His love endures forever.~Loof die Here, want Hy is [goed]. Sy liefde hou vir altyd.|great; strong; near~groot; sterk; naby
+1|PSA 150:6|v|Let everything that has breath [praise] the Lord.~Laat alles wat asem het, die Here [loof].|fear; seek; serve~vrees; soek; dien
+1|LUK 2:14|q|Glory to God in the highest heaven, and on earth [peace].~Eer aan God in die hoogste hemel, en [vrede] op aarde.|joy; light; rain~vreugde; lig; reën
+1|MAT 19:14|p|Let the little [children] come to me, and do not stop them.~Laat die [kindertjies] na My toe kom en moet hulle nie keer nie.|lambs; birds; sheep~lammertjies; voëltjies; skapies
+1|JHN 8:12|n|I am the [light] of the world.~Ek is die [lig] van die wêreld.|king; hope; bread~koning; hoop; brood
+1|MAT 6:11|n|Give us today our daily [bread].~Gee ons vandag ons daaglikse [brood].|rest; work; water~rus; werk; water
+1|GEN 1:31|a|God saw all that he had made, and it was very [good].~God het gekyk na alles wat Hy gemaak het, en dit was baie [goed].|big; bright; new~groot; helder; nuut
+1|EXO 20:12|p|Honour your [father] and your mother.~Eer jou [pa] en jou ma.|brother; teacher; king~broer; onderwyser; koning
+1|DEU 6:5|n|Love the Lord your God with all your [heart] and with all your soul and with all your strength.~Jy moet die Here jou God liefhê met jou hele [hart], met jou hele siel en met al jou krag.|voice; money; time~stem; geld; tyd
+1|MAT 28:20|a|And surely I am with you [always], to the very end of the age.~En Ek is [altyd] by julle, tot aan die einde van die wêreld.|today; there; again~vandag; daar; weer
+2|REV 1:8|p|"I am the Alpha and the Omega," says the Lord God, "who is and who was and who is to come, the [Almighty]."~"Ek is die Alfa en die Omega," sê die Here God, "wat is en wat was en wat kom, die [Almagtige]."|Eternal; Holy One; Judge~Ewige; Heilige; Regter
+2|REV 4:11|v|You are worthy, our Lord and God, to receive glory and honour and power, for you [created] all things.~U is waardig, ons Here en God, om die heerlikheid en die eer en die mag te ontvang, want U het alles [geskep].|judged; knew; held~geoordeel; geweet; gedra
+3|REV 12:11|n|They overcame him by the blood of the Lamb and by the word of their [testimony].~Hulle het hom oorwin deur die bloed van die Lam en deur die woord van hulle [getuienis].|prayer; promise; faith~gebed; belofte; geloof
+2|REV 22:20|v|He who testifies to these things says, "Surely I am coming soon." Amen. [Come], Lord Jesus.~Hy wat dit getuig, sê: "Ja, Ek kom gou." Amen. [Kom], Here Jesus.|Stay; Speak; Reign~Bly; Praat; Regeer
+2|PSA 37:4|v|Delight yourself in the Lord, and he will [give] you the desires of your heart.~Verlustig jou in die Here, en Hy sal jou [gee] wat jou hart begeer.|show; teach; forgive~wys; leer; vergewe
+2|PSA 56:3|a|When I am [afraid], I put my trust in you.~Wanneer ek [bang] is, vertrou ek op U.|alone; weak; lost~alleen; swak; verlore
+2|PSA 100:3|p|Know that the Lord is God. It is he who made us, and we are his [people], the sheep of his pasture.~Weet dat die Here God is. Hy het ons gemaak, en ons is sy [volk], die skape van sy weiveld.|children; servants; friends~kinders; dienaars; vriende
+2|PSA 145:8|a|The Lord is [gracious] and compassionate, slow to anger and rich in love.~Die Here is [genadig] en barmhartig, lankmoedig en vol liefde.|mighty; holy; righteous~magtig; heilig; regverdig
+2|PRO 16:9|n|In their hearts people plan their course, but the Lord establishes their [steps].~'n Mens beplan sy pad in sy hart, maar die Here bepaal sy [treë].|plans; homes; hearts~planne; huise; harte
+3|PRO 4:23|v|Above all else, [guard] your heart, for everything you do flows from it.~Bo alles, [bewaak] jou hart, want alles wat jy doen, vloei daaruit.|follow; trust; know~volg; vertrou; ken
+3|JOB 19:25|p|I know that my [Redeemer] lives, and that in the end he will stand on the earth.~Ek weet dat my [Losser] leef, en dat Hy uiteindelik op die aarde sal staan.|Father; Shepherd; Judge~Vader; Herder; Regter
 `);
 
 LD.add('who', `
@@ -2316,6 +2498,37 @@ crete|A large Greek island. Paul left Titus there to set the churches in order.~
 patmos|A small island where John was sent into exile. He saw the visions of Revelation there.~'n Klein eilandjie waarheen Johannes verban is. Hy het die visioene van Openbaring daar gesien.
 smyrna|One of the seven churches in Revelation. It was poor and suffering, and Jesus had no rebuke for it.~Een van die sewe gemeentes in Openbaring. Dit was arm en het gely, en Jesus het niks teen hulle gehad nie.
 laodicea|The last of the seven churches in Revelation. Jesus called it lukewarm.~Die laaste van die sewe gemeentes in Openbaring. Jesus het dit lou genoem.
+nile|The great river of Egypt. Baby Moses was hidden among its reeds.~Die groot rivier van Egipte. Baba Moses is tussen sy riete weggesteek.
+assyria|The empire with Nineveh as its capital. It took the ten northern tribes away in 722 BC.~Die ryk met Nineve as hoofstad. Dit het die tien noordelike stamme in 722 v.C. weggevoer.
+jacobswell|A well near Sychar in Samaria. Jesus spoke there about living water.~'n Put naby Sigar in Samaria. Jesus het daar oor lewende water gepraat.
+nod|A land east of Eden. The name sounds like the Hebrew word for wandering.~'n Land oos van Eden. Die naam klink soos die Hebreeuse woord vir swerf.
+uz|The land where Job lived, somewhere east of Israel.~Die land waar Job gewoon het, iewers oos van Israel.
+jabbok|A stream east of the Jordan. Jacob wrestled there and got the name Israel.~'n Stroom oos van die Jordaan. Jakob het daar gestoei en die naam Israel gekry.
+hor|The mountain on the border of Edom where Aaron died. His son Eleazar became high priest.~Die berg op die grens van Edom waar Aäron gesterf het. Sy seun Eleasar het hoëpriester geword.
+gerizim|The mountain of blessing, facing Mount Ebal. The Samaritans later worshipped there.~Die berg van die seën, oorkant die berg Ebal. Die Samaritane het later daar aanbid.
+ai|A small town near Bethel. Israel lost there first, and won after Achan's sin was dealt with.~'n Klein dorpie naby Bet-El. Israel het eers daar verloor, en gewen nadat Agan se sonde reggestel is.
+achor|The name means trouble. Hosea later called it a door of hope.~Die naam beteken moeilikheid. Hosea het dit later 'n deur van hoop genoem.
+gibeon|A town whose people tricked Joshua into a treaty. Later he defended them there.~'n Dorp waarvan die mense Josua met 'n verdrag uitoorlê het. Later het hy hulle daar verdedig.
+aijalon|A valley west of Jerusalem, named in Joshua's prayer on the long day.~'n Vallei wes van Jerusalem, genoem in Josua se gebed op die lang dag.
+shechem|A town between Mount Gerizim and Mount Ebal. Abraham built his first altar in Canaan there.~'n Dorp tussen die berg Gerisim en die berg Ebal. Abraham het sy eerste altaar in Kanaän daar gebou.
+tabor|A round mountain in Galilee. Barak came down from it to fight Sisera.~'n Ronde berg in Galilea. Barak het daarvan afgekom om teen Sisera te veg.
+kishon|A river in the Valley of Jezreel. It swept Sisera's army away.~'n Rivier in die Jisreël-vallei. Dit het Sisera se leër weggespoel.
+gaza|One of the five Philistine cities. Samson died there when he pulled the temple down.~Een van die vyf Filistynse stede. Simson het daar gesterf toe hy die tempel laat inval het.
+ramah|Samuel's home town. He judged Israel from there and was buried there.~Samuel se tuisdorp. Hy het Israel van daar af gelei en is daar begrawe.
+endor|A village near Mount Gilboa. Saul went there in disguise at night.~'n Dorpie naby die berg Gilboa. Saul het snags vermom daarheen gegaan.
+gilboa|The mountain where Saul and Jonathan fell in battle against the Philistines.~Die berg waar Saul en Jonatan in die geveg teen die Filistyne geval het.
+kerith|A brook east of the Jordan. Elijah hid there until it dried up.~'n Spruit oos van die Jordaan. Elia het daar weggekruip totdat dit opgedroog het.
+kebar|A river in Babylonia where exiles from Judah lived.~'n Rivier in Babilonië waar ballinge uit Juda gewoon het.
+nain|A town in Galilee. Jesus met a funeral at its gate.~'n Dorp in Galilea. Jesus het 'n begrafnis by die stadspoort teëgekom.
+bethsaida|A fishing town on the Sea of Galilee. Jesus healed a blind man there.~'n Vissersdorp aan die See van Galilea. Jesus het daar 'n blinde man gesond gemaak.
+kidron|The valley between Jerusalem and the Mount of Olives.~Die vallei tussen Jerusalem en die Olyfberg.
+lystra|A town in what is now Turkey. Timothy came from there.~'n Dorp in wat vandag Turkye is. Timoteus het daar vandaan gekom.
+macedonia|The northern part of Greece. Philippi, Thessalonica and Berea are there.~Die noordelike deel van Griekeland. Filippi, Tessalonika en Berea is daar.
+troas|A harbour town in what is now Turkey. Paul sailed from there to Europe.~'n Hawedorp in wat vandag Turkye is. Paulus het van daar af na Europa gevaar.
+pergamum|One of the seven churches. It held on to Jesus' name, but some followed false teaching.~Een van die sewe gemeentes. Hulle het aan Jesus se Naam vasgehou, maar party het valse leer gevolg.
+thyatira|One of the seven churches. Lydia, the seller of purple cloth, came from this city.~Een van die sewe gemeentes. Lidia, die verkoper van pers stof, het uit hierdie stad gekom.
+sardis|One of the seven churches. Jesus told it to wake up.~Een van die sewe gemeentes. Jesus het vir hulle gesê om wakker te word.
+philadelphia|One of the seven churches. It had little strength, but it kept Jesus' word.~Een van die sewe gemeentes. Hulle het min krag gehad, maar het Jesus se woord gehou.
 `);
 
 LD.add('cards', `
