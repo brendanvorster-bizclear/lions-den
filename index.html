@@ -369,6 +369,10 @@ html.phone .btn.sm{font-size:1.05rem;padding:.5rem 1rem}
 html.phone #modal .card{padding:1rem}
 html.phone .big{font-size:2rem}
 html.phone .mid{font-size:1.15rem}
+.lr.top{outline:.2rem solid var(--mustard);border-radius:1rem;outline-offset:.2rem}
+.ph-les{--c:#FFE7A0;color:var(--ink);text-shadow:none;display:flex;gap:.6rem;align-items:flex-start;text-align:left;padding:.7rem .9rem;font-size:1.05rem;line-height:1.3;font-weight:700;align-self:stretch}
+.ph-les .e{flex:none;font-size:1.5rem;line-height:1;text-shadow:none}
+.ph-les b{display:block;font-family:var(--disp);font-weight:400;color:var(--plum);margin-bottom:.1rem}
 </style>
 </head>
 <body>
@@ -1418,6 +1422,11 @@ const MIX = {
   let saveT;
   C.loadSeen = () => { (Store.get('seen', []) || []).forEach(id => { C.seen[id] = 1; }); };
   const saveSeen = () => { clearTimeout(saveT); saveT = setTimeout(() => Store.set('seen', Object.keys(C.seen)), 1500); };
+  /* A question reads short when its sentence is brief and every choice is a name, a number or a few words, in both languages. */
+  const span = t => (typeof t === 'string' ? t.length : Math.max(t.en.length, (t.af || '').length));
+  const WORDY = { truep: 1, first: 1, fakep: 1 };
+  const briefOn = o => (o.brief != null ? !!o.brief : !!(G.opt && G.opt.brief));
+  C.isBrief = q => !q.opts || (Math.max(...q.opts.map(span)) <= 24 && span(q.q) + (q.hero && q.hero.t !== 'emoji' ? span(q.hero.text) : 0) <= 110);
   C.next = (kind, o) => {
     o = o || {};
     const c = (C.pool[kind] || []).filter(e => secOK(e.sec, o.secs)); if (!c.length) return null;
@@ -1426,19 +1435,24 @@ const MIX = {
     if (!by.length) by = c;
     let fresh = by.filter(e => !C.seen[e.id]);
     if (!fresh.length) { by.forEach(e => delete C.seen[e.id]); fresh = by; }
-    const e = pick(fresh); C.seen[e.id] = 1; saveSeen();
-    const q = e.make(o); if (!q.kind) q.kind = kind; q.id = e.id; q.lvl = e.lvl; q.sec = e.sec;
+    let e = pick(fresh), q = null;
+    /* Short reading on: look at a few unseen questions and take the first whose choices read at a glance. */
+    if (briefOn(o)) for (const c of sample(fresh, Math.min(fresh.length, 12))) { const t = c.make(o); if (C.isBrief(t)) { e = c; q = t; break; } }
+    C.seen[e.id] = 1; saveSeen();
+    if (!q) q = e.make(o);
+    if (!q.kind) q.kind = kind; q.id = e.id; q.lvl = e.lvl; q.sec = e.sec;
     if (!q.teach && q.note && (kind === 'deep' || kind === 'tfh')) q.teach = { x: q.note, n: 1 };
     return q;
   };
   C.nextMC = o => {
-    if (o.cat) { const ks = CATKINDS[o.cat].filter(k => C.count(k, o.secs)); if (ks.length) return C.next(pick(ks), o); }
-    const w = MIX[o.depth || 'mix'], ks = Object.keys(w).filter(k => C.count(k, o.secs));
+    const b = briefOn(o);
+    if (o.cat) { const ks = CATKINDS[o.cat].filter(k => C.count(k, o.secs) && !(b && WORDY[k])); if (ks.length) return C.next(pick(ks), o); }
+    const w = MIX[o.depth || 'mix'], ks = Object.keys(w).filter(k => C.count(k, o.secs) && !(b && WORDY[k]));
     if (!ks.length) return C.nextMC({ ...o, secs: null });
     return C.next(wpick(ks.map(k => [k, w[k]])), o);
   };
   C.nextTF = o => C.next(C.count('tfh', o.secs) && Math.random() < .45 ? 'tfh' : (C.count('tfa', o.secs) ? 'tfa' : 'tfh'), o) || C.next('tfa', { ...o, secs: null });
-  C.nextFake = o => C.next(C.count('fakel', o.secs) && Math.random() < .4 ? 'fakel' : (C.count('fakep', o.secs) ? 'fakep' : 'fakel'), o) || C.next('fakep', { ...o, secs: null });
+  C.nextFake = o => C.next(C.count('fakel', o.secs) && (briefOn(o) || Math.random() < .4) ? 'fakel' : (C.count('fakep', o.secs) ? 'fakep' : 'fakel'), o) || C.next('fakep', { ...o, secs: null });
   C.any = (kind, o) => C.next(kind, o) || C.next(kind, { ...o, secs: null });
   C.card = (pool, key) => {
     let fresh = pool.filter(c => !C.seen[key + c.t.en]);
@@ -1541,12 +1555,12 @@ function tally(c, ok, q, m) {
 }
 
 /* ---------- small waits ---------- */
-function nextBtn(parent, label) {
+function nextBtn(parent, label, hold) {
   return wait(done => {
     const fin = () => { Ph.nextOff(); done(); };
     parent.append(h('button.btn', { onclick: fin }, label || T('Next', 'Volgende'), h('kbd', 'space')));
     G.keys = k => { if (k === ' ' || k === 'enter') fin(); };
-    Ph.next(fin, label && BI.get(label) ? BI.get(label).o : null);
+    Ph.next(fin, label && BI.get(label) ? BI.get(label).o : null, hold);
   });
 }
 function splash(e, title, sub, ms) {
@@ -1696,6 +1710,14 @@ async function askQ(q, o) {
     groupLang(); setActive(null);
     btns.forEach(b => b.classList.add('off'));
     const ph = phAll = Ph.players(), manual = ff ? [] : G.cons.filter(c => !c.members.some(p => ph.includes(p)));
+    /* Fastest Finger: the question shows first. The choices and the clock come after a few seconds of reading time. */
+    if (ff) {
+      const hw = hr && hr.t !== 'emoji' ? (hr.text.en || String(hr.text)) : '', n = (q.q.en + ' ' + hw).trim().split(/\s+/).length;
+      btns.forEach(b => b.classList.add('mask')); status(T('Read the question.', 'Lees die vraag.'));
+      Ph.tell(ph, () => ({ e: '👀', title: q.q, sub: hr && hr.t !== 'emoji' ? hr.text : null }));
+      await sleep(clamp(1200 + n * 260, 2600, 6000));
+      btns.forEach(b => b.classList.remove('mask'));
+    }
     const say0 = () => status(!ph.length ? (q.two ? T('Everyone decides. Thumbs up or thumbs down.', 'Almal besluit. Duim op of duim af.') : T('Everyone decides. Hold up 1, 2, 3 or 4 fingers.', 'Almal besluit. Hou 1, 2, 3 of 4 vingers op.'))
       : [ff ? T('Answer on your phone. A fast right answer scores more.', 'Antwoord op jou foon. ’n Vinnige regte antwoord tel meer.') : !manual.length ? T('Answer on your phone.', 'Antwoord op jou foon.') : q.two ? T('Answer on your phone, or show a thumb.', 'Antwoord op jou foon, of wys ’n duim.') : T('Answer on your phone, or hold up fingers.', 'Antwoord op jou foon, of hou vingers op.'),
         ' ', h('b', ans.size + ' / ' + ph.length)]);
@@ -1732,6 +1754,8 @@ async function askQ(q, o) {
   if (special) return { special, winners: [] };
 
   reveal();
+  /* The lesson goes to the big screen and to every phone that gets a result. */
+  const les = G.opt.teach && !o.quick && q.teach ? q.teach : null, lv = les ? { les: { h: les.h || null, x: les.x } } : null;
   const v = worth(), got = new Map(), give = (c, n) => { if (n) { award(c, n); got.set(c, (got.get(c) || 0) + n); } };
   if (o.style === 'turn') {
     const ok = winners[0] === o.con;
@@ -1740,8 +1764,8 @@ async function askQ(q, o) {
     else if (ok) { give(o.con, v + (fast && !o.flat ? Math.round(v / 20) * 5 : 0)); Sfx.play('ok'); if (fast && !o.flat) toast('⚡ ', T('Quick answer bonus', 'Bonus vir ’n vinnige antwoord')); }
     else if (stole) { give(winners[0], Math.round(v / 2)); Sfx.play('ok'); badge(winners[0], 'st', '🦊', 'steals one', 'steel een'); }
     if (!ok && o.lose) give(o.con, -o.lose);
-    Ph.result([member(o.con)], () => (ok ? true : picked < 0 ? null : false), ansT, () => got.get(o.con) || 0);
-    if (stealer) Ph.result([member(stealer)], () => stole, ansT, () => got.get(stealer) || 0);
+    Ph.result([member(o.con)], () => (ok ? true : picked < 0 ? null : false), ansT, () => got.get(o.con) || 0, lv);
+    if (stealer) Ph.result([member(stealer)], () => stole, ansT, () => got.get(stealer) || 0, lv);
   } else if (ff) {
     fpts.forEach((n, c) => { tally(c, winners.includes(c), q); give(c, n); });
     Sfx.play(winners.length ? 'ok' : 'bad');
@@ -1749,12 +1773,11 @@ async function askQ(q, o) {
     winners.forEach(c => { give(c, v); c.right++; });
     if (winners.length) Sfx.play('ok');
   }
-  if (o.style === 'buzz') Ph.tell(G.players, p => { const c = conOf(p); return winners[0] === c ? { tone: 'ok', e: '✅', title: bi('Right', 'Reg'), sub: ansT, pts: got.get(c) || 0 } : out.has(c) ? Object.assign({ sub: ansT }, missed) : { e: '💡', title: ansT }; });
-  else if (o.style !== 'turn') Ph.result(phAll, p => (ans.has(p) ? right(p) : null), ansT, p => got.get(conOf(p)) || 0);
-  const les = G.opt.teach && !o.quick && q.teach ? q.teach : null;
+  if (o.style === 'buzz') Ph.tell(G.players, p => { const c = conOf(p); return Object.assign(winners[0] === c ? { tone: 'ok', e: '✅', title: bi('Right', 'Reg'), sub: ansT, pts: got.get(c) || 0 } : out.has(c) ? Object.assign({ sub: ansT }, missed) : { e: '💡', title: ansT }, lv); });
+  else if (o.style !== 'turn') Ph.result(phAll, p => (ans.has(p) ? right(p) : null), ansT, p => got.get(conOf(p)) || 0, lv);
   if (les) { optsEl.classList.add('solved'); if (clues) clues.classList.add('sm'); else foot.before(lesson(les)); }
   status(winners.length ? h('b', '✓ ') : h('b', '✗ '), q.ref ? [refEl(q.ref), ' '] : null, les && clues ? B(les.x, 'note') : q.note && !(les && les.n) ? B(q.note, 'note') : null);
-  if (o.quick) await sleep(winners.length ? 450 : 900); else await nextBtn(foot);
+  if (o.quick) await sleep(winners.length ? 450 : 900); else await nextBtn(foot, null, les ? 4000 : 0);
   setActive(null);
   return { winners, correct: winners[0] === o.con && !stole, stole, picked, any: winners.length > 0, clue: ci };
 }
@@ -2101,8 +2124,9 @@ async function imposterRound(r, o) {
     h('.mid', h('b', B(pname(order[0]))), T(' starts. Go round twice, then vote.', ' begin. Gaan twee keer rond en stem dan.')), h('.row', order.map(pchip)), foot));
   Ph.ask(ph, p => Object.assign({ peek: 1 }, cardOf(p)), () => {});
   await nextBtn(foot, T('Vote', 'Stem'));
+  const votes = new Map(), cnt = p => [...votes.values()].filter(x => x === p).length;
   const voted = await wait(done => {
-    const voters = Ph.players(P), allPh = voters.length === P.length, votes = new Map(), nums = new Map(), note = h('.mid'), cnt = p => [...votes.values()].filter(x => x === p).length;
+    const voters = Ph.players(P), allPh = voters.length === P.length, nums = new Map(), note = h('.mid');
     const say = (t, open) => { note.textContent = ''; add(note, [t, voters.length ? [' ', h('b', votes.size + ' / ' + voters.length)] : null]); if (open) P.forEach(p => { nums.get(p).textContent = cnt(p) ? ' ' + cnt(p) : ''; }); };
     const ask = () => (!voters.length ? T('Count the votes. Tap the player with the most.', 'Tel die stemme. Tik op die speler met die meeste.') : allPh ? T('Vote on your phone.', 'Stem op jou foon.') : T('Vote on your phone or out loud. Tap the player with the most votes.', 'Stem op jou foon of hardop. Tik op die speler met die meeste stemme.'));
     stage(h('.card.stitch', { style: { alignItems: 'center' } }, h('.big', T('Who is the imposter?', 'Wie is die bedrieër?')), note,
@@ -2116,10 +2140,22 @@ async function imposterRound(r, o) {
       if (top.length === 1) setTimeout(() => done(top[0]), 600); else say(T('A tie. Tap one of them.', 'Gelykop. Tik op een van hulle.'), true);
     });
   });
+  /* When every player voted on a phone, the big screen shows the count before the answer. */
+  if (votes.size && votes.size === P.length) {
+    const max = Math.max(1, ...P.map(cnt)), f3 = h('.q-foot', h('.say', h('b', B(pname(voted))), T(' has the most votes.', ' het die meeste stemme.')));
+    const rows = [...P].sort((a, b) => cnt(b) - cnt(a)).map(p => { const r = h('.lr' + (p === voted ? '.top' : ''), h('span.rk', String(cnt(p))), h('span.av', { style: { '--c': p.color } }, p.emoji), h('span.nm', p.name), h('div', h('.bar', { style: { '--c': p.color } })), h('span.pts', p === voted ? '👈' : '')); r.dataset.n = cnt(p); return r; });
+    groupLang();
+    stage(h('.card.stitch', h('.q-top', pill(['🗳️ ', T('The votes', 'Die stemme')], 'var(--plum)')), h('.lb', rows), f3));
+    requestAnimationFrame(() => requestAnimationFrame(() => rows.forEach(r => { $('.bar', r).style.width = Math.max(2, r.dataset.n / max * 100) + '%'; })));
+    Sfx.play('up');
+    await nextBtn(f3, T('Reveal', 'Wys'));
+  }
   Sfx.play('drum'); stage(h('.count', '🥁')); await sleep(1300);
-  const caught = voted === imp, ic = conOf(imp);
+  const caught = voted === imp, ic = conOf(imp), rightV = P.filter(p => votes.get(p) === imp);
   stage(h('.splash', h('span.e.sticker', imp.emoji), B(F('{n} was the imposter', '{n} was die bedrieër', { n: imp.name })), h('.sub', caught ? T('Caught', 'Gevang') : T('Got away with it', 'Het daarmee weggekom'))));
-  Sfx.play(caught ? 'ok' : 'bad'); await sleep(2400);
+  Ph.tell(P, p => (p === imp ? { tone: caught ? 'no' : 'ok', e: '🥸', title: caught ? bi('They caught you', 'Hulle het jou gevang') : bi('You got away with it', 'Jy het daarmee weggekom') }
+    : { tone: votes.get(p) === imp ? 'ok' : 'no', e: !votes.has(p) ? '🥸' : votes.get(p) === imp ? '✅' : '❌', title: F('{n} was the imposter', '{n} was die bedrieër', { n: imp.name }), sub: votes.has(p) ? F('You voted for {v}', 'Jy het vir {v} gestem', { v: votes.get(p).name }) : null }));
+  Sfx.play(caught ? 'ok' : 'bad'); await sleep(votes.size ? 3600 : 2400);
   const rest = [...new Set(P.filter(p => p !== imp).map(conOf))].filter(c => c !== ic || G.teamMode);
   if (!caught) { award(ic, v * 3); badge(ic, 'imp', '🥸', 'bluffs like Jacob in Esau’s coat', 'bluf soos Jakob in Esau se klere'); }
   else {
@@ -2134,9 +2170,10 @@ async function imposterRound(r, o) {
   }
   groupLang();
   const f2 = h('.q-foot', h('.say'));
-  stage(h('.card.slim.stitch', { style: { alignItems: 'center' } }, h('.mid', T('The secret was', 'Die geheim was')), h('.big', B(w.t)), G.opt.teach ? lesson({ x: w.what }, w.ref) : null, f2));
-  Ph.tell(P, () => ({ e: '🥸', title: w.t, sub: F('{n} was the imposter', '{n} was die bedrieër', { n: imp.name }) }));
-  await nextBtn(f2);
+  stage(h('.card.slim.stitch', { style: { alignItems: 'center' } }, h('.mid', T('The secret was', 'Die geheim was')), h('.big', B(w.t)),
+    rightV.length ? h('.row', h('span.mid', T('Voted right', 'Reg gestem')), rightV.map(pchip)) : null, G.opt.teach ? lesson({ x: w.what }, w.ref) : null, f2));
+  Ph.tell(P, () => ({ e: '🥸', title: w.t, sub: F('{n} was the imposter', '{n} was die bedrieër', { n: imp.name }), les: G.opt.teach ? { x: w.what } : null }));
+  await nextBtn(f2, null, G.opt.teach ? 4000 : 0);
 }
 
 /* Phones as private screens and controllers.
@@ -2185,7 +2222,7 @@ const Ph = {
     clearTimeout(Ph.pt);
     Ph.pt = setTimeout(() => {
       const sc = {}; if (G.mode) G.players.forEach(p => { const c = conOf(p); if (c) sc[p.id] = c.score; });
-      Ph.net.set('pub', { t: Date.now(), game: G.mode ? 1 : 0, nx: Ph.nx ? Ph.nx.n : 0, nl: Ph.nx ? Ph.nx.l : null, roster: G.players.map(p => ({ id: p.id, n: p.name || '', e: p.emoji, c: p.color, l: p.lang, d: p.dev || '' })), sc });
+      Ph.net.set('pub', { t: Date.now(), game: G.mode ? 1 : 0, nx: Ph.nx ? Ph.nx.n : 0, nl: Ph.nx ? Ph.nx.l : null, nw: Ph.nx ? Ph.nx.w : 0, roster: G.players.map(p => ({ id: p.id, n: p.name || '', e: p.emoji, c: p.color, l: p.lang, d: p.dev || '' })), sc });
     }, 120);
   },
   /* Seat requests from phones. Requests that were in the room before this screen opened are skipped. The saved seats stand. */
@@ -2246,16 +2283,16 @@ const Ph = {
     return () => got.forEach(p => { if (Ph.hand[p.id] && Ph.hand[p.id].fn === fn) Ph.clear(p); });
   },
   tell(ps, mk) { (ps || []).filter(Ph.seated).forEach(p => { const v = mk(p); if (v) Ph.show(p, Object.assign({ k: 'msg' }, v)); }); },
-  /* ok(p) is true, false, or null for no answer. */
-  result(ps, ok, answer, pts) {
+  /* ok(p) is true, false, or null for no answer. more adds fields such as the lesson. */
+  result(ps, ok, answer, pts, more) {
     Ph.tell(ps, p => {
       const r = ok(p);
-      return r == null ? { tone: 'no', e: '⏱️', title: bi('Too late', 'Te laat'), sub: answer }
-        : { tone: r ? 'ok' : 'no', e: r ? '✅' : '❌', title: r ? bi('Right', 'Reg') : bi('Not this time', 'Nie hierdie keer nie'), sub: answer, pts: (pts && pts(p)) || 0 };
+      return Object.assign(r == null ? { tone: 'no', e: '⏱️', title: bi('Too late', 'Te laat'), sub: answer }
+        : { tone: r ? 'ok' : 'no', e: r ? '✅' : '❌', title: r ? bi('Right', 'Reg') : bi('Not this time', 'Nie hierdie keer nie'), sub: answer, pts: (pts && pts(p)) || 0 }, more);
     });
   },
-  /* Puts the big screen's Next button on every phone as well. */
-  next(fn, label) { if (!Ph.on) return; Ph.nx = { n: Ph.seq++, fn, l: label || bi('Next', 'Volgende') }; Ph.pub(); },
+  /* Puts the big screen's Next button on every phone as well. wait holds the phone button back, in milliseconds, so a lesson can be read. */
+  next(fn, label, wait) { if (!Ph.on) return; Ph.nx = { n: Ph.seq++, fn, l: label || bi('Next', 'Volgende'), w: wait || 0 }; Ph.pub(); },
   nextOff() { if (Ph.nx) { Ph.nx = null; Ph.pub(); } }
 };
 
@@ -2368,18 +2405,18 @@ const MINI = {
   fast: { e: '👆', n: bi('Fastest finger', 'Vinnigste vinger'), c: '#48BFE3', w: 3, s: 'sea', phone: 1, d: bi('Answer on your phone. Speed counts.', 'Antwoord op jou foon. Spoed tel.') }
 };
 const MODES = [
-  { id: 'mix', h: [bi("The wheel picks a mini-game for each round.", "Die wiel kies vir elke ronde ’n mini-speletjie."), bi("Some rounds go turn by turn. In others everyone answers together.", "Party rondes gaan beurt vir beurt. In ander antwoord almal saam."), bi("Every fourth round counts double.", "Elke vierde ronde tel dubbel.")], e: '🎉', c: 'var(--coral)', n: bi('Party Mix', 'Partytjie-mengsel'), d: bi('The wheel picks a new mini-game every round.', 'Die wiel kies elke ronde ’n nuwe speletjie.'), o: ['secs', 'depth', 'rounds', 'minis', 'timer', 'selah', 'teach'], r: [6, 10, 15, 0] },
-  { id: 'quiz', h: [bi("Each player gets a question in turn.", "Elke speler kry om die beurt ’n vraag."), bi("A wrong answer goes to the next player, who can steal it for half the points.", "’n Verkeerde antwoord gaan na die volgende speler, wat dit vir die helfte van die punte kan steel."), bi("A quick answer earns a bonus. The last round counts double.", "’n Vinnige antwoord verdien ’n bonus. Die laaste ronde tel dubbel.")], e: '🧠', c: 'var(--sky)', n: bi('Quiz Night', 'Vasvra-aand'), d: bi('Take turns. Miss it and the next player can steal.', 'Beurte. Mis jy, kan die volgende speler steel.'), o: ['secs', 'depth', 'rounds', 'timer', 'selah', 'teach'], r: [3, 5, 8, 12] },
-  { id: 'fast', phone: 2, h: [bi("Every question goes to all the phones at the same time.", "Elke vraag gaan op dieselfde tyd na al die fone."), bi("A right answer scores from 50 to 100 points. A faster answer scores more.", "’n Regte antwoord tel van 50 tot 100 punte. ’n Vinniger antwoord tel meer."), bi("The last question counts double.", "Die laaste vraag tel dubbel.")], e: '👆', c: '#48BFE3', n: bi('Fastest Finger', 'Vinnigste Vinger'), d: bi('Everyone answers on a phone. Speed counts.', 'Almal antwoord op ’n foon. Spoed tel.'), o: ['secs', 'depth', 'rounds', 'fasttime', 'teach'], r: [10, 15, 20] },
-  { id: 'board', h: [bi("On your turn, pick a category and a value.", "Op jou beurt kies jy ’n kategorie en ’n waarde."), bi("Higher values are harder questions.", "Hoër waardes is moeiliker vrae."), bi("Some tiles hide a double, where you risk your own points. The game ends with one last wager.", "Party teëls steek ’n dubbel weg, waar jy jou eie punte waag. Die speletjie eindig met een laaste waagstuk.")], e: '🎯', c: 'var(--plum)', n: bi('Bible Board', 'Bybelbord'), d: bi('Pick a category and a value. Two tiles hide a double.', 'Kies ’n kategorie en ’n waarde. Twee teëls steek ’n dubbel weg.'), o: ['secs', 'depth', 'board', 'timer', 'teach'] },
-  { id: 'ladder', h: [bi("Each player climbs alone. Every rung is a harder question worth more.", "Elke speler klim alleen. Elke sport is ’n moeiliker vraag wat meer werd is."), bi("A wrong answer drops you to the last safe rung you passed.", "’n Verkeerde antwoord laat jou val tot op die laaste veilige sport wat jy verby is."), bi("You have three helps. After the first rung you can take your points and stop.", "Jy het drie hulpmiddels. Ná die eerste sport kan jy jou punte vat en stop.")], e: '🪜', c: 'var(--mustard)', y: 1, n: bi('Jacob’s Ladder', 'Jakobsleer'), d: bi('Climb from easy to hard. Take your points or risk the fall.', 'Klim van maklik na moeilik. Vat jou punte of waag die val.'), o: ['secs', 'depth', 'rungs', 'selah', 'teach'] },
+  { id: 'mix', h: [bi("The wheel picks a mini-game for each round.", "Die wiel kies vir elke ronde ’n mini-speletjie."), bi("Some rounds go turn by turn. In others everyone answers together.", "Party rondes gaan beurt vir beurt. In ander antwoord almal saam."), bi("Every fourth round counts double.", "Elke vierde ronde tel dubbel.")], e: '🎉', c: 'var(--coral)', n: bi('Party Mix', 'Partytjie-mengsel'), d: bi('The wheel picks a new mini-game every round.', 'Die wiel kies elke ronde ’n nuwe speletjie.'), o: ['secs', 'depth', 'brief', 'rounds', 'minis', 'timer', 'selah', 'teach'], r: [6, 10, 15, 0] },
+  { id: 'quiz', h: [bi("Each player gets a question in turn.", "Elke speler kry om die beurt ’n vraag."), bi("A wrong answer goes to the next player, who can steal it for half the points.", "’n Verkeerde antwoord gaan na die volgende speler, wat dit vir die helfte van die punte kan steel."), bi("A quick answer earns a bonus. The last round counts double.", "’n Vinnige antwoord verdien ’n bonus. Die laaste ronde tel dubbel.")], e: '🧠', c: 'var(--sky)', n: bi('Quiz Night', 'Vasvra-aand'), d: bi('Take turns. Miss it and the next player can steal.', 'Beurte. Mis jy, kan die volgende speler steel.'), o: ['secs', 'depth', 'brief', 'rounds', 'timer', 'selah', 'teach'], r: [3, 5, 8, 12] },
+  { id: 'fast', phone: 2, h: [bi("Every question goes to all the phones at the same time.", "Elke vraag gaan op dieselfde tyd na al die fone."), bi("A right answer scores from 50 to 100 points. A faster answer scores more.", "’n Regte antwoord tel van 50 tot 100 punte. ’n Vinniger antwoord tel meer."), bi("The last question counts double.", "Die laaste vraag tel dubbel.")], e: '👆', c: '#48BFE3', n: bi('Fastest Finger', 'Vinnigste Vinger'), d: bi('Everyone answers on a phone. Speed counts.', 'Almal antwoord op ’n foon. Spoed tel.'), o: ['secs', 'depth', 'brief', 'rounds', 'fasttime', 'teach'], r: [10, 15, 20] },
+  { id: 'board', h: [bi("On your turn, pick a category and a value.", "Op jou beurt kies jy ’n kategorie en ’n waarde."), bi("Higher values are harder questions.", "Hoër waardes is moeiliker vrae."), bi("Some tiles hide a double, where you risk your own points. The game ends with one last wager.", "Party teëls steek ’n dubbel weg, waar jy jou eie punte waag. Die speletjie eindig met een laaste waagstuk.")], e: '🎯', c: 'var(--plum)', n: bi('Bible Board', 'Bybelbord'), d: bi('Pick a category and a value. Two tiles hide a double.', 'Kies ’n kategorie en ’n waarde. Twee teëls steek ’n dubbel weg.'), o: ['secs', 'depth', 'brief', 'board', 'timer', 'teach'] },
+  { id: 'ladder', h: [bi("Each player climbs alone. Every rung is a harder question worth more.", "Elke speler klim alleen. Elke sport is ’n moeiliker vraag wat meer werd is."), bi("A wrong answer drops you to the last safe rung you passed.", "’n Verkeerde antwoord laat jou val tot op die laaste veilige sport wat jy verby is."), bi("You have three helps. After the first rung you can take your points and stop.", "Jy het drie hulpmiddels. Ná die eerste sport kan jy jou punte vat en stop.")], e: '🪜', c: 'var(--mustard)', y: 1, n: bi('Jacob’s Ladder', 'Jakobsleer'), d: bi('Climb from easy to hard. Take your points or risk the fall.', 'Klim van maklik na moeilik. Vat jou punte of waag die val.'), o: ['secs', 'depth', 'brief', 'rungs', 'selah', 'teach'] },
   { id: 'imposter', h: [bi("Everyone looks at the secret, one at a time. One player sees only “You are the imposter”.", "Almal kyk na die geheim, een op ’n slag. Een speler sien net “Jy is die bedrieër”."), bi("Go round twice. Each player says one clue word that fits the secret without giving it away.", "Gaan twee keer rond. Elke speler sê een leidraadwoord wat by die geheim pas sonder om dit weg te gee."), bi("Then vote. A caught imposter still gets one guess at the secret.", "Stem dan. ’n Bedrieër wat gevang word, kry steeds een raaiskoot na die geheim.")], e: '🥸', c: 'var(--ink)', n: bi('Imposter', 'Bedrieër'), d: bi('Everyone knows the secret except one. Find the bluffer.', 'Almal ken die geheim behalwe een. Vang die bluffer.'), o: ['rounds', 'kinds', 'imphint', 'teach'], r: [3, 5, 8], min: 3 },
   { id: 'who', h: [bi("Clues about a Bible person appear one at a time, from hard to easy.", "Leidrade oor ’n Bybelpersoon verskyn een vir een, van moeilik na maklik."), bi("Shout when you know. The person at the laptop taps your name and you pick the answer.", "Skree wanneer jy weet. Die persoon by die skootrekenaar tik op jou naam en jy kies die antwoord."), bi("Fewer clues means more points. A wrong guess puts you out for that person.", "Minder leidrade beteken meer punte. ’n Verkeerde raaiskoot sit jou uit vir daardie persoon.")], e: '🔎', c: 'var(--teal)', n: bi('Mystery Person', 'Wie is dit?'), d: bi('Clues go from hard to easy. Shout early for more points.', 'Leidrade gaan van moeilik na maklik. Skree vroeg vir meer punte.'), o: ['secs', 'rounds', 'selah', 'teach'], r: [5, 8, 12] },
-  { id: 'lightning', h: [bi("Each player gets the clock alone.", "Elke speler kry die horlosie alleen."), bi("Answer as many questions as you can before the time runs out.", "Antwoord soveel vrae as wat jy kan voor die tyd om is."), bi("Every right answer is 100 points. A wrong answer costs nothing.", "Elke regte antwoord is 100 punte. ’n Verkeerde antwoord kos niks.")], e: '⚡', c: 'var(--rose)', n: bi('Lightning', 'Weerlig'), d: bi('Race the clock. Answer as many as you can.', 'Jaag die horlosie. Antwoord soveel as wat jy kan.'), o: ['secs', 'light'] },
+  { id: 'lightning', h: [bi("Each player gets the clock alone.", "Elke speler kry die horlosie alleen."), bi("Answer as many questions as you can before the time runs out.", "Antwoord soveel vrae as wat jy kan voor die tyd om is."), bi("Every right answer is 100 points. A wrong answer costs nothing.", "Elke regte antwoord is 100 punte. ’n Verkeerde antwoord kos niks.")], e: '⚡', c: 'var(--rose)', n: bi('Lightning', 'Weerlig'), d: bi('Race the clock. Answer as many as you can.', 'Jaag die horlosie. Antwoord soveel as wat jy kan.'), o: ['secs', 'brief', 'light'] },
   { id: 'act', h: [bi("The player whose turn it is sees a secret card. Everyone else closes their eyes.", "Die speler wie se beurt dit is, sien ’n geheime kaart. Al die ander maak hul oë toe."), bi("That player acts it out without words, or draws it on the screen.", "Daardie speler speel dit uit sonder woorde, of teken dit op die skerm."), bi("A right guess scores for the guesser and the actor. In teams, your own team guesses.", "’n Regte raaiskoot gee punte vir die een wat raai en die een wat speel. In spanne raai jou eie span.")], e: '🎭', c: 'var(--grass)', n: bi('Act or Draw', 'Speel of Teken'), d: bi('Act it out or draw it on the screen. The rest guess.', 'Speel dit uit of teken dit op die skerm. Die res raai.'), o: ['rounds', 'acttime', 'teach'], r: [1, 2, 3] },
   { id: 'fire', h: [bi("A card asks one player for a story or a thought.", "’n Kaart vra een speler vir ’n storie of ’n gedagte."), bi("Share and earn points, or pass the card on.", "Deel en verdien punte, of gee die kaart aan."), bi("Some cards are for everyone to answer in a few words.", "Party kaarte is vir almal om in ’n paar woorde te antwoord.")], e: '🔥', c: '#C97B63', n: bi('Selah', 'Sela'), d: bi('Stories and good questions. Sharing earns points.', 'Stories en goeie vrae. Deel verdien punte.'), o: [] }
 ];
-const DEF = { secs: [], depth: 'mix', timer: 25, selah: 1, rounds: { mix: 10, quiz: 5, who: 8, imposter: 5, act: 2, fast: 10 }, fasttime: 15, minis: Object.keys(MINI), board: 'full', rungs: 12, light: 60, kinds: ['person', 'place', 'thing', 'story'], acttime: 75, teach: false, imphint: true };
+const DEF = { secs: [], depth: 'mix', timer: 25, selah: 1, rounds: { mix: 10, quiz: 5, who: 8, imposter: 5, act: 2, fast: 10 }, fasttime: 15, minis: Object.keys(MINI), board: 'full', rungs: 12, light: 60, kinds: ['person', 'place', 'thing', 'story'], acttime: 75, teach: false, imphint: true, brief: true };
 const saveSetup = () => { Store.set('players', G.players); Store.set('teams', { on: G.teamMode, n: G.teamCount }); Store.set('opt', G.opt); Ph.pub(); };
 const secSet = () => { const a = G.opt.secs || []; return a.length && a.length < 8 ? new Set(a) : null; };
 
@@ -2474,6 +2511,7 @@ function screenOptions(m) {
       SECS.map(x => chip(B(SECNAME[x]), !all && s.has(x), () => { const t = new Set(all ? [] : O.secs); if (t.has(x)) t.delete(x); else t.add(x); O.secs = [...t]; })), count)]);
   }
   if (has('depth')) rows.push([T('Question style', 'Soort vrae'), one('depth', [['story', T('Story facts', 'Storie-feite')], ['mix', T('Balanced', 'Gebalanseerd')], ['deep', T('Deep dive', 'Diep delf')]])]);
+  if (has('brief')) rows.push([T('Answers', 'Antwoorde'), one('brief', [[true, T('Short', 'Kort')], [false, T('Any length', 'Enige lengte')]])]);
   if (has('rounds')) rows.push([m.id === 'fast' ? T('Questions', 'Vrae') : T('Rounds', 'Rondes'), h('.chips', m.r.map(v => chip(v ? String(v) : T('Until we stop', 'Tot ons ophou'), O.rounds[m.id] === v, () => { O.rounds[m.id] = v; })))]);
   if (has('minis')) rows.push([T('Mini-games', 'Mini-speletjies'), h('.chips', Object.keys(MINI).filter(k => !MINI[k].phone || Net.can()).map(k => chip([MINI[k].e + ' ', B(MINI[k].n)], O.minis.includes(k), () => { O.minis = O.minis.includes(k) ? O.minis.filter(x => x !== k) : O.minis.concat(k); if (!O.minis.length) O.minis = ['quiz']; }, MINI[k].c)))]);
   if (has('board')) rows.push([T('Board size', 'Bordgrootte'), one('board', [['quick', T('Quick: 4 by 3', 'Vinnig: 4 by 3')], ['full', T('Full: 5 by 5', 'Vol: 5 by 5')]])]);
@@ -2808,7 +2846,10 @@ function phoneBoot() {
         v.head.map(x => h('.gh', h('span', x.e), B(x.n))),
         v.cells.map((c, i) => h('button.gc' + (c.off ? '.off' : ''), { style: { '--c': c.c }, onclick: e => { if (sent || c.off) return; sent = true; e.currentTarget.classList.add('sel'); send(v, i); } }, c.t))));
     },
-    msg(v) { return h('.ph-msg' + (v.tone ? '.' + v.tone : ''), v.e ? h('span.e.sticker', v.e) : null, v.title ? h('.ph-h', B(v.title)) : null, v.sub ? h('.ph-note', B(v.sub)) : null, v.pts ? h('.ph-pts', (v.pts > 0 ? '+' : '') + v.pts) : null); }
+    msg(v) {
+      return h('.ph-msg' + (v.tone ? '.' + v.tone : ''), v.e ? h('span.e.sticker', v.e) : null, v.title ? h('.ph-h', B(v.title)) : null, v.sub ? h('.ph-note', B(v.sub)) : null, v.pts ? h('.ph-pts', (v.pts > 0 ? '+' : '') + v.pts) : null,
+        v.les && v.les.x ? h('.ph-les.felt', h('span.e', '💡'), h('div', v.les.h ? h('b', B(v.les.h)) : null, B(v.les.x))) : null);
+    }
   };
 
   /* ---------- the top bar, the footer and the main area ---------- */
@@ -2834,7 +2875,7 @@ function phoneBoot() {
     if (warn) footEl.append(h('.ph-warn', warn));
     if (nx) {
       const b = h('button.btn.ph-next', { disabled: true, onclick: () => { b.disabled = true; net.push('in', { p: me.id, n: nx, v: 'next' }); } }, B(pub.nl || bi('Next', 'Volgende')), ' ▶');
-      footEl.append(b); setTimeout(() => { if (nxOn === nx) b.disabled = false; }, 1200);
+      footEl.append(b); setTimeout(() => { if (nxOn === nx) b.disabled = false; }, Math.max(1200, +pub.nw || 0));
     }
   }
   function fillSeats() {
