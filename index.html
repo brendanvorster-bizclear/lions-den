@@ -1211,7 +1211,7 @@ const CATS = {
   fake: { e: '🕵️', n: bi('Spot the fake', 'Vang die vals een'), c: 'var(--ink)' },
   now: { e: '📱', n: bi('Then and now', 'Toe en nou'), c: '#5C7AEA' }
 };
-const CATKINDS = { facts: ['what', 'what', 'what', 'ord'], people: ['who', 'who', 'truep'], numbers: ['num'], places: ['where'], books: ['book', 'struct'], said: ['said'], names: ['name'], faith: ['deep'], verses: ['verse', 'verse', 'verse', 'vref'], emoji: ['emoji'], time: ['first'], truth: ['tfh', 'tfa'], fake: ['fakep', 'fakel'], now: ['now', 'root'] };
+const CATKINDS = { facts: ['what', 'what', 'what', 'ord'], people: ['who', 'who', 'truep'], numbers: ['num'], places: ['where'], books: ['book', 'struct'], said: ['said'], names: ['name'], faith: ['deep'], verses: ['verse', 'verse', 'verse', 'vref'], emoji: ['emoji'], time: ['first'], truth: ['tfh', 'tfa'], fake: ['fakep', 'fakel'], now: ['now'] };
 const MIX = {
   story: { what: 30, who: 21, truep: 3, where: 9, num: 9, said: 6, emoji: 6, verse: 4, first: 3, ord: 3, fakel: 2, name: 2, book: 2 },
   mix: { what: 24, who: 16, truep: 3, deep: 14, where: 7, num: 7, said: 6, verse: 5, name: 4, emoji: 4, first: 3, ord: 3, fakel: 2, book: 2 },
@@ -1393,20 +1393,11 @@ const MIX = {
     const q = two(f[2]), a = two(f[3]), d = [two(f[4]), two(f[5]), two(f[6])], note = f[7] ? two(f[7]) : null; C.authored++;
     put('deep', { id: hsh(f[2]), lvl: +f[0], sec: C.refSec(f[1]), make: () => ({ cat: 'faith', ref: f[1], q, ...opts(a, d), note, rows: Math.max(a.en.length, ...d.map(x => x.en.length)) > 44 }) });
   });
-  /* ---- then and now: an old story or custom and a picture from today, or a moment from today and the verse that speaks into it ----
-     The verses are our own plain rendering, so the lesson says so and links to the NLT. */
-  const OWN = bi('Our own plain rendering of the original. Read it in the NLT, NKJV or The Message too.', 'Ons eie eenvoudige weergawe van die oorspronklike. Lees dit ook in die NLV of die 1983-vertaling.');
+  /* ---- then and now: what an old saying, custom or symbol meant at the time, then a link to today and a short thought ---- */
   lines('now').forEach(l => {
     const f = flds(l); if (f.length < 9) return err('now', l, 'fields');
-    const th = two(f[2]), a = two(f[3]), d = [two(f[4]), two(f[5]), two(f[6])], v = two(f[7]), x = two(f[8]); C.authored++;
-    put('now', { id: hsh(f[2]), lvl: +f[0], sec: C.refSec(f[1]), free: 1, make: () => ({ cat: 'now', ref: f[1], hero: { t: 'quote', text: th }, q: bi('Which picture from today fits its meaning best?', 'Watter prentjie van vandag pas die beste by die betekenis?'), ...opts(a, d), rows: 1, always: 1, teach: { v, x, f: OWN } }) });
-  });
-  lines('root').forEach(l => {
-    const f = flds(l); if (f.length < 11) return err('root', l, 'fields');
-    const sit = two(f[1]), vs = [2, 4, 6, 8].map(i => ({ ref: f[i], t: two(f[i + 1]) })), x = two(f[10]); C.authored++;
-    if (vs.some(z => !C.refText(z.ref))) return err('root', l, 'ref');
-    const lab = z => { const r = C.refText(z.ref); return { en: '“' + z.t.en + '” ' + r.en, af: '“' + z.t.af + '” ' + r.af }; };
-    put('root', { id: hsh(f[1]), lvl: +f[0], sec: C.refSec(f[2]), free: 1, make: () => ({ cat: 'now', ref: f[2], hero: { t: 'state', text: sit }, q: bi('Which verse speaks into this best?', 'Watter vers praat die beste hierin?'), ...opts(lab(vs[0]), vs.slice(1).map(lab)), rows: 1, always: 1, teach: { v: vs[0].t, x, f: OWN } }) });
+    const q = two(f[2]), a = two(f[3]), d = [two(f[4]), two(f[5]), two(f[6])], td = two(f[7]), x = two(f[8]); C.authored++;
+    put('now', { id: hsh(f[2]), lvl: +f[0], sec: C.refSec(f[1]), free: 1, make: () => ({ cat: 'now', ref: f[1], q, ...opts(a, d), rows: 1, always: 1, teach: { h: td, x } }) });
   });
   lines('what').forEach(l => {
     const f = flds(l); if (f.length < 7) return err('what', l, 'fields');
@@ -1572,7 +1563,7 @@ const MIX = {
   C.nextMC = o => {
     const b = briefOn(o), w = {};
     const nq = o.nowq != null ? o.nowq : (G.opt && G.opt.nowq) || 'off';
-    if (o.cat) CATKINDS[o.cat].forEach(k => { w[k] = (w[k] || 0) + 1; }); else if (nq === 'only') Object.assign(w, { now: 1, root: 1 }); else { Object.assign(w, MIX[o.depth || 'mix']); if (nq === 'some') Object.assign(w, { now: 9, root: 9 }); }
+    if (o.cat) CATKINDS[o.cat].forEach(k => { w[k] = (w[k] || 0) + 1; }); else if (nq === 'only') Object.assign(w, { now: 1 }); else { Object.assign(w, MIX[o.depth || 'mix']); if (nq === 'some') Object.assign(w, { now: 12 }); }
     let ks = Object.keys(w).filter(k => !(b && WORDY[k]) && (C.pool[k] || []).length);
     if (!ks.length) ks = Object.keys(w);
     return draw(ks.map(k => [k, w[k]]), o) || (o.cat ? C.nextMC({ ...o, cat: null }) : o.secs ? C.nextMC({ ...o, secs: null }) : null);
@@ -2582,10 +2573,10 @@ const MODES = [
   { id: 'who', h: [bi("Clues about a Bible person appear one at a time, from hard to easy.", "Leidrade oor ’n Bybelpersoon verskyn een vir een, van moeilik na maklik."), bi("Shout when you know. The person at the laptop taps your name and you pick the answer.", "Skree wanneer jy weet. Die persoon by die skootrekenaar tik op jou naam en jy kies die antwoord."), bi("Fewer clues means more points. A wrong guess puts you out for that person.", "Minder leidrade beteken meer punte. ’n Verkeerde raaiskoot sit jou uit vir daardie persoon.")], e: '🔎', c: 'var(--teal)', n: bi('Mystery Person', 'Wie is dit?'), d: bi('Clues go from hard to easy. Shout early for more points.', 'Leidrade gaan van moeilik na maklik. Skree vroeg vir meer punte.'), o: ['secs', 'rounds', 'selah', 'teach'], r: [5, 8, 12] },
   { id: 'lightning', h: [bi("Each player gets the clock alone.", "Elke speler kry die horlosie alleen."), bi("Answer as many questions as you can before the time runs out.", "Antwoord soveel vrae as wat jy kan voor die tyd om is."), () => bi('Every right answer is 100 points. ' + LIGHTW[G.opt.lightwrong || 'none'].en, 'Elke regte antwoord is 100 punte. ' + LIGHTW[G.opt.lightwrong || 'none'].af)], e: '⚡', c: 'var(--rose)', n: bi('Lightning', 'Weerlig'), d: bi('Race the clock. Answer as many as you can.', 'Jaag die horlosie. Antwoord soveel as wat jy kan.'), o: ['secs', 'brief', 'light', 'lightwrong'] },
   { id: 'act', hp: bi("The player whose turn it is gets a secret card, on a phone or on this screen.", "Die speler wie se beurt dit is, kry ’n geheime kaart, op ’n foon of op hierdie skerm."), h: [bi("The player whose turn it is sees a secret card. Everyone else closes their eyes.", "Die speler wie se beurt dit is, sien ’n geheime kaart. Al die ander maak hul oë toe."), bi("That player acts it out without words, or draws it on the screen.", "Daardie speler speel dit uit sonder woorde, of teken dit op die skerm."), bi("A right guess scores for the guesser and the actor. In teams, your own team guesses.", "’n Regte raaiskoot gee punte vir die een wat raai en die een wat speel. In spanne raai jou eie span.")], e: '🎭', c: 'var(--grass)', n: bi('Act or Draw', 'Speel of Teken'), d: bi('Act it out or draw it on the screen. The rest guess.', 'Speel dit uit of teken dit op die skerm. Die res raai.'), o: ['rounds', 'acttime', 'teach'], r: [1, 2, 3] },
-  { id: 'rooted', h: [bi("Each player gets a moment from everyday life today, or an old story, custom or picture from the Bible.", "Elke speler kry ’n oomblik uit die alledaagse lewe vandag, of ’n ou storie, gebruik of beeld uit die Bybel."), bi("Pick the verse that speaks into today, or the picture from today that fits the old story best. A miss can be stolen.", "Kies die vers wat in vandag inpraat, of die prentjie van vandag wat die beste by die ou storie pas. ’n Mis kan gesteel word."), bi("After each answer comes the verse and a short thought to take into the week. The verses are our own plain rendering.", "Ná elke antwoord kom die vers en ’n kort gedagte vir die week. Die verse is ons eie eenvoudige weergawe.")], e: '🌱', c: '#6DB33F', n: bi('Rooted', 'Gewortel'), d: bi('Today’s life and the verse that speaks into it.', 'Vandag se lewe en die vers wat daarin praat.'), r: [2, 3, 5], o: ['secs', 'rootq', 'rounds', 'timer', 'selah'] },
+  { id: 'rooted', h: [bi("Each player gets a saying, custom or picture from the Bible and says what it meant back then.", "Elke speler kry ’n gesegde, gebruik of beeld uit die Bybel en sê wat dit destyds beteken het."), bi("A miss can be stolen.", "’n Mis kan gesteel word."), bi("After each answer comes a link to life today and a short thought.", "Ná elke antwoord kom ’n skakel na die lewe vandag en ’n kort gedagte.")], e: '🌱', c: '#6DB33F', n: bi('Rooted', 'Gewortel'), d: bi('What old Bible sayings and pictures meant then, and what they look like today.', 'Wat ou Bybelse gesegdes en beelde toe beteken het, en hoe dit vandag lyk.'), r: [2, 3, 5], o: ['secs', 'rounds', 'timer', 'selah'] },
   { id: 'fire', h: [bi("A card asks one player for a story or a thought.", "’n Kaart vra een speler vir ’n storie of ’n gedagte."), bi("Share and earn points, or pass the card on.", "Deel en verdien punte, of gee die kaart aan."), bi("Some cards are for everyone to answer in a few words.", "Party kaarte is vir almal om in ’n paar woorde te antwoord.")], e: '🔥', c: '#C97B63', n: bi('Selah', 'Sela'), d: bi('Stories and good questions. Sharing earns points.', 'Stories en goeie vrae. Deel verdien punte.'), o: [] }
 ];
-const DEF = { secs: [], depth: 'mix', timer: 25, selah: 1, rounds: { mix: 10, quiz: 5, who: 8, imposter: 5, act: 2, fast: 10, rooted: 3 }, fasttime: 15, minis: Object.keys(MINI), board: 'full', rungs: 12, light: 60, kinds: ['person', 'place', 'thing', 'story'], acttime: 75, teach: false, imphint: true, brief: true, lightwrong: 'none', nowq: 'off', rootq: 'root' };
+const DEF = { secs: [], depth: 'mix', timer: 25, selah: 1, rounds: { mix: 10, quiz: 5, who: 8, imposter: 5, act: 2, fast: 10, rooted: 3 }, fasttime: 15, minis: Object.keys(MINI), board: 'full', rungs: 12, light: 60, kinds: ['person', 'place', 'thing', 'story'], acttime: 75, teach: false, imphint: true, brief: true, lightwrong: 'none', nowq: 'off' };
 const saveSetup = () => { Store.set('players', G.players); Store.set('teams', { on: G.teamMode, n: G.teamCount }); Store.set('opt', G.opt); Ph.pub(); };
 const secSet = () => { const a = G.opt.secs || []; return a.length && a.length < 8 ? new Set(a) : null; };
 
@@ -2673,7 +2664,7 @@ function screenOptions(m) {
   const has = k => m.o.includes(k);
   if (has('secs')) {
     const s = new Set(O.secs), all = !s.size || s.size === 8, OTs = ['PEN', 'HIS', 'POE', 'PRO'], NTs = ['GOS', 'ACT', 'LET', 'REV'], is = a => s.size === a.length && a.every(x => s.has(x));
-    const secs = secSet(), n = ['what', 'ord', 'who', 'said', 'num', 'where', 'book', 'struct', 'deep', 'name', 'verse', 'vref', 'emoji', 'first', 'tfh', 'tfa', 'fakep', 'fakel'].concat(m.id === 'rooted' ? ['now', 'root'] : []).reduce((t, k) => t + C.count(k, secs), 0);
+    const secs = secSet(), n = ['what', 'ord', 'who', 'said', 'num', 'where', 'book', 'struct', 'deep', 'name', 'verse', 'vref', 'emoji', 'first', 'tfh', 'tfa', 'fakep', 'fakel'].concat(m.id === 'rooted' ? ['now'] : []).reduce((t, k) => t + C.count(k, secs), 0);
     count.append(B(F('{n} questions', '{n} vrae', { n: C.nf(n, 1) })));
     rows.push([T('Bible sections', 'Bybel-afdelings'), h('.chips',
       chip(T('Whole Bible', 'Hele Bybel'), all, () => { O.secs = []; }, 'var(--coral)'), chip(T('Old Testament', 'Ou Testament'), is(OTs), () => { O.secs = OTs.slice(); }, 'var(--coral)'), chip(T('New Testament', 'Nuwe Testament'), is(NTs), () => { O.secs = NTs.slice(); }, 'var(--coral)'),
@@ -2681,7 +2672,6 @@ function screenOptions(m) {
   }
   if (has('depth')) rows.push([T('Question style', 'Soort vrae'), one('depth', [['story', T('Story facts', 'Storie-feite')], ['mix', T('Balanced', 'Gebalanseerd')], ['deep', T('Deep dive', 'Diep delf')]])]);
   if (has('nowq')) rows.push([T('Then and now', 'Toe en nou'), one('nowq', [['off', T('Off', 'Af')], ['some', T('Mixed in', 'Ingemeng')], ['only', T('Only these', 'Net hierdie')]])]);
-  if (has('rootq')) rows.push([T('Questions', 'Vrae'), one('rootq', [['root', T('Today to a verse', 'Vandag na ’n vers')], ['now', T('Bible times to today', 'Bybeltye na vandag')], ['both', T('Both', 'Albei')]])]);
   if (has('brief')) rows.push([T('Answers', 'Antwoorde'), one('brief', [[true, T('Short', 'Kort')], [false, T('Any length', 'Enige lengte')]])]);
   if (has('rounds') && m.id === 'rooted') rows.push([T('Rounds', 'Rondes'), h('.chips', m.r.map(v => chip(String(v), O.rounds.rooted === v, () => { O.rounds.rooted = v; })))]);
   else if (has('rounds')) rows.push([m.id === 'fast' ? T('Questions', 'Vrae') : T('Rounds', 'Rondes'), h('.chips', m.r.map(v => chip(v ? String(v) : T('Until we stop', 'Tot ons ophou'), O.rounds[m.id] === v, () => { O.rounds[m.id] = v; })))]);
@@ -2731,7 +2721,7 @@ async function playMini(k, r, dbl) {
 
 const RUN = {
   async rooted() {
-    const R = G.opt.rounds.rooted || 3, secs = secSet(), mode = G.opt.rootq || 'root';
+    const R = G.opt.rounds.rooted || 3, secs = secSet();
     for (let r = 1; r <= R; r++) {
       const dbl = r === R && R > 1;
       setWhere(T('Round ', 'Ronde '), r + ' / ' + R);
@@ -2739,8 +2729,8 @@ const RUN = {
       await splash('🌱', B(F('Round {r}', 'Ronde {r}', { r })), dbl ? T('Last round. Double points.', 'Laaste ronde. Dubbele punte.') : null, 1500);
       let i = 0;
       for (const c of nextCons(turnsN())) {
-        const m = member(c), o = { lvl: lvlOf(m), secs }, k = mode === 'both' ? (i++ % 2 ? 'now' : 'root') : mode;
-        const q = C.next(k, o) || C.next(k === 'now' ? 'root' : 'now', o) || C.any(k, o);
+        const m = member(c), o = { lvl: lvlOf(m), secs };
+        const q = C.next('now', o) || C.any('now', o);
         await askQ(q, { style: 'turn', con: c, value: dbl ? 200 : 100, steal: true, tag: dblTag(dbl), time: G.opt.timer ? Math.max(40, G.opt.timer) : 0 }); c.mi++;
       }
       await leaderboard();
