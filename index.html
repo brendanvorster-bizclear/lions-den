@@ -442,6 +442,16 @@ html.phone .seg.lv button.on{color:#fff}
 }
 .lesson q.vs,.ph-les q.vs{display:block;font-style:italic;font-weight:700;color:var(--plum);margin-bottom:.3rem}
 .lesson small.own,.ph-les small.own{display:block;font-size:.72em;font-weight:600;opacity:.72;margin-top:.4rem;line-height:1.3}
+/* 30 Seconds */
+.t30{display:flex;flex-direction:column;gap:.55rem;width:100%}
+.t30r{--c:var(--cream);display:flex;align-items:center;gap:.9rem;padding:.7rem 1.1rem;border:0;border-radius:1rem;font:inherit;font-weight:800;font-size:1.7rem;color:var(--ink);text-align:left;cursor:pointer}
+.t30r .n{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:1.05rem}
+.t30r .t{flex:1}
+.t30r .ck{opacity:0;font-size:1.8rem;color:#fff}
+.t30r.on{--c:var(--grass);color:#fff}
+.t30r.on .ck{opacity:1}
+.t30r.hid .t{visibility:hidden}
+html.phone .t30r{font-size:1.35rem;padding:.85rem 1rem}
 </style>
 </head>
 <body>
@@ -1521,6 +1531,23 @@ const MIX = {
     const f = flds(l); if (f.length < 6 || !['person', 'place', 'thing', 'story'].includes(f[0])) return err('cards', l, 'fields');
     C.cards.push({ k: f[0], act: f[1].includes('a'), sec: f[1].includes('s'), t: two(f[2]), hint: two(f[3]), what: two(f[4]), ref: f[5] }); C.authored++;
   });
+  /* ---- 30 Seconds: general knowledge words, by category ---- */
+  C.thirty = {}; { const had = {};
+    lines('thirty').forEach(l => { const f = flds(l); if (f.length < 2) return err('thirty', l, 'fields'); const a = (C.thirty[f[0]] = C.thirty[f[0]] || []); f[1].split(';').map(s => nice(s.trim())).filter(Boolean).forEach(t => { const k = t.toLowerCase(); if (!had[k]) { had[k] = 1; a.push(t); C.authored++; } }); }); }
+  /* Five words for one card, from different categories where possible. Words not seen yet come first. */
+  C.thirtyCard = cats => {
+    let ks = (cats && cats.length ? cats : Object.keys(C.thirty)).filter(k => k === 'bible' || (C.thirty[k] || []).length); if (!ks.length) ks = Object.keys(C.thirty);
+    const out = [], order = shuffle(ks.slice());
+    for (let i = 0; out.length < 5 && i < 40; i++) {
+      const k = order[i % order.length], pool = k === 'bible' ? C.cards.filter(x => x.act).map(x => x.t) : C.thirty[k];
+      const key = t => '30:' + (t.en || t), free = pool.filter(t => !out.some(o => key(o) === key(t)));
+      let fresh = free.filter(t => !C.seen[key(t)]);
+      if (!fresh.length) { pool.forEach(t => delete C.seen[key(t)]); fresh = free; }
+      if (!fresh.length) continue;
+      const t = pick(fresh); C.seen[key(t)] = 1; out.push(t);
+    }
+    return out;
+  };
   lines('share').forEach(l => { const f = flds(l); (C.share[f[0]] = C.share[f[0]] || []).push(two(f[1])); C.authored++; });
 
   /* ---- picking ---- */
@@ -2128,6 +2155,46 @@ async function actGame(o) {
   await nextBtn(foot); setActive(null);
 }
 
+/* 30 Seconds: one player describes five words, the rest guess. */
+const TCAT = { film: bi('🎬 Film and TV', '🎬 Flieks en TV'), music: bi('🎵 Music', '🎵 Musiek'), sport: bi('🏉 Sport', '🏉 Sport'), nz: bi('🥝 Kiwi life', '🥝 Kiwi-lewe'), world: bi('🌍 Places', '🌍 Plekke'), people: bi('🧑 People', '🧑 Mense'), food: bi('🍔 Food', '🍔 Kos'), know: bi('🔬 Nature and history', '🔬 Natuur en geskiedenis'), play: bi('🎮 Games and tech', '🎮 Speletjies en tegnologie'), xmas: bi('🎄 Christmas', '🎄 Kersfees'), bible: bi('📖 Bible', '📖 Bybel') };
+async function thirtyGame(o) {
+  const c = o.con, m = member(c), S = o.time || 30, items = o.items, got = new Set(), V = o.value || 20;
+  setActive(c); turnLang(c);
+  let phone = Ph.has(m);
+  const who = () => (G.teamMode ? T(c.name + ' guesses.', c.name + ' raai.') : T('Everyone else guesses.', 'Al die ander raai.'));
+  const start = await wait(done => {
+    stage(h('.card.slim.stitch', { style: { alignItems: 'center' } }, h('.spot', m.emoji), h('.big', B(F('{n} describes', '{n} beskryf', { n: m.name }))), h('.mid', who()),
+      h('.mid', phone ? T('The card is on the phone.', 'Die kaart is op die foon.') : T('Guessers, turn your backs to this screen.', 'Raaiers, draai julle rug na hierdie skerm.')),
+      h('.row', h('button.btn.big', { onclick: () => done('go') }, T('Start', 'Begin'), h('kbd', 'space')), phone ? h('button.btn.sm.ghost', { onclick: () => done('tv') }, T('Use this screen', 'Gebruik hierdie skerm')) : null)));
+    G.keys = k => { if (k === ' ' || k === 'enter') done('go'); };
+    if (phone) Ph.ask([m], { k: 'card', kind: bi('30 Seconds', '30 Sekondes'), text: bi('Describe each word. Do not say any word on the card.', 'Beskryf elke woord. Moenie enige woord op die kaart sê nie.'), btns: [{ v: 'go', t: bi('Start', 'Begin') }] }, () => done('go'));
+  });
+  G.keys = null; if (start === 'tv') phone = false;
+  for (let i = 3; i > 0; i--) { stage(h('.count', String(i))); Sfx.play('tick'); await sleep(700); }
+  Sfx.play('whoosh'); groupLang(); setActive(c);
+  const tb = tbar(), say = h('.say'), foot = h('.q-foot', say), cnt = h('b.t30n', '0'), rows = [];
+  let open = !phone, live = true;
+  const paint = () => { rows.forEach((r, i) => { r.classList.toggle('on', got.has(i)); r.classList.toggle('hid', !open); }); cnt.textContent = String(got.size); };
+  const tog = i => { if (i < 0 || i >= items.length) return; if (got.has(i)) got.delete(i); else { got.add(i); if (live) Sfx.play('pop'); } paint(); };
+  const list = h('.t30', items.map((t, i) => { const r = h('button.t30r.felt', { onclick: () => { if (open) tog(i); } }, h('span.n', String(i + 1)), h('span.t', B(t)), h('span.ck', '✓')); rows.push(r); return r; }));
+  stage(h('.card.wide.stitch', h('.q-top', pill(['⏰ ', T('30 Seconds', '30 Sekondes')], '#E76F51'), pill([cnt, ' / ' + items.length], 'var(--mustard)', '.lt')), tb, list, foot));
+  add(say, [h('b', B(pname(m))), T(' describes. ', ' beskryf. '), who()]); paint();
+  await wait(done => {
+    countdown(S, { bar: tb, onEnd: () => done() });
+    add(foot, h('button.btn.sm.ghost', { onclick: () => done() }, T('Stop', 'Stop')));
+    G.keys = k => { const n = '12345'.indexOf(k); if (n >= 0 && open) tog(n); };
+    if (phone) Ph.ask([m], { k: 'tick', items, secs: S, q: bi('Describe. Tap each word they get.', 'Beskryf. Tik op elke woord wat hulle kry.') }, (p, v) => { if (v === 'end') done(); else tog(+v); });
+  });
+  live = false; G.timers.forEach(t => t.stop()); $$('.btn', foot).forEach(b => b.remove()); Sfx.play('ding');
+  open = true; paint(); say.textContent = ''; add(say, T('Time. Tap a word to fix a tick.', 'Tyd. Tik op ’n woord om ’n merkie reg te stel.'));
+  G.keys = k => { const n = '12345'.indexOf(k); if (n >= 0) tog(n); };
+  Ph.tell([m], () => ({ tone: 'ok', e: '⏰', title: bi('Time', 'Tyd') }));
+  await nextBtn(foot); G.keys = null;
+  c.asked++; if (got.size) { c.right++; award(c, got.size * V); }
+  Ph.tell([m], () => ({ tone: got.size ? 'ok' : 'no', e: got.size ? '🎉' : '⏱️', title: bi(got.size + ' of ' + items.length, got.size + ' uit ' + items.length), pts: got.size * V }));
+  setActive(null);
+}
+
 /* Selah: a pause to share. */
 const SHN = { T: ['🕯️', bi('Your story', 'Jou storie')], I: ['💡', bi('Insight', 'Insig')], G: ['🙏', bi('Thankful', 'Dankbaar')], F: ['🎈', bi('For fun', 'Vir die pret')], W: ['🌳', bi('Pass it on', 'Gee dit aan')], E: ['🗣️', bi('Everyone', 'Almal')] };
 function sharePick(kind) {
@@ -2589,9 +2656,10 @@ const MODES = [
   { id: 'act', hp: bi("The player whose turn it is gets a secret card, on a phone or on this screen.", "Die speler wie se beurt dit is, kry ’n geheime kaart, op ’n foon of op hierdie skerm."), h: [bi("The player whose turn it is sees a secret card. Everyone else closes their eyes.", "Die speler wie se beurt dit is, sien ’n geheime kaart. Al die ander maak hul oë toe."), bi("That player acts it out without words, or draws it on the screen.", "Daardie speler speel dit uit sonder woorde, of teken dit op die skerm."), bi("A right guess scores for the guesser and the actor. In teams, your own team guesses.", "’n Regte raaiskoot gee punte vir die een wat raai en die een wat speel. In spanne raai jou eie span.")], e: '🎭', c: 'var(--grass)', n: bi('Act or Draw', 'Speel of Teken'), d: bi('Act it out or draw it on the screen. The rest guess.', 'Speel dit uit of teken dit op die skerm. Die res raai.'), o: ['rounds', 'acttime', 'teach'], r: [1, 2, 3] },
   { id: 'rooted', h: [bi("Each player gets a saying, custom or picture from the Bible and says what it meant back then.", "Elke speler kry ’n gesegde, gebruik of beeld uit die Bybel en sê wat dit destyds beteken het."), bi("A miss can be stolen.", "’n Mis kan gesteel word."), bi("After each answer comes a link to life today and a short thought.", "Ná elke antwoord kom ’n skakel na die lewe vandag en ’n kort gedagte.")], e: '🌱', c: '#6DB33F', n: bi('Rooted', 'Gewortel'), d: bi('What old Bible sayings and pictures meant then, and what they look like today.', 'Wat ou Bybelse gesegdes en beelde toe beteken het, en hoe dit vandag lyk.'), r: [2, 3, 5], o: ['secs', 'rounds', 'timer', 'selah'] },
   { id: 'word', h: [bi("Each player gets a moment from life today and picks the word from Scripture that fits it.", "Elke speler kry ’n oomblik uit die lewe vandag en kies die woord uit die Skrif wat daarby pas."), bi("A miss can be stolen.", "’n Mis kan gesteel word."), bi("After each answer comes what the verse meant to its first hearers and a thought for today.", "Ná elke antwoord kom wat die vers vir sy eerste hoorders beteken het en ’n gedagte vir vandag.")], e: '🧭', c: '#2A9D8F', n: bi('A Word for Today', '’n Woord vir Vandag'), d: bi('A moment from life now. Pick the verse to stand on.', '’n Oomblik uit die lewe nou. Kies die vers om op te staan.'), r: [2, 3, 5], o: ['secs', 'rounds', 'timer', 'selah'] },
+  { id: 'thirty', h: [bi("One player gets a card with five words and describes them. Nobody may say a word that is on the card.", "Een speler kry ’n kaart met vyf woorde en beskryf hulle. Niemand mag ’n woord op die kaart sê nie."), bi("Without a phone, the guessers turn their backs to this screen.", "Sonder ’n foon draai die raaiers hulle rug na hierdie skerm."), bi("Each word guessed in time scores 20 points. In teams, your own team guesses.", "Elke woord wat betyds geraai word, tel 20 punte. In spanne raai jou eie span.")], e: '⏰', c: '#E76F51', n: bi('30 Seconds', '30 Sekondes'), d: bi('Describe five things before the time runs out. General knowledge with a Kiwi flavour.', 'Beskryf vyf dinge voor die tyd uit is. Algemene kennis met ’n Kiwi-geur.'), r: [2, 3, 5, 8], o: ['tcats', 'rounds', 'ttime'] },
   { id: 'fire', h: [bi("A card asks one player for a story or a thought.", "’n Kaart vra een speler vir ’n storie of ’n gedagte."), bi("Share and earn points, or pass the card on.", "Deel en verdien punte, of gee die kaart aan."), bi("Some cards are for everyone to answer in a few words.", "Party kaarte is vir almal om in ’n paar woorde te antwoord.")], e: '🔥', c: '#C97B63', n: bi('Selah', 'Sela'), d: bi('Stories and good questions. Sharing earns points.', 'Stories en goeie vrae. Deel verdien punte.'), o: [] }
 ];
-const DEF = { secs: [], depth: 'mix', timer: 25, selah: 1, rounds: { mix: 10, quiz: 5, who: 8, imposter: 5, act: 2, fast: 10, rooted: 3, word: 3 }, fasttime: 15, minis: Object.keys(MINI), board: 'full', rungs: 12, light: 60, kinds: ['person', 'place', 'thing', 'story'], acttime: 75, teach: false, imphint: true, brief: true, lightwrong: 'none', nowq: 'off' };
+const DEF = { secs: [], depth: 'mix', timer: 25, selah: 1, rounds: { mix: 10, quiz: 5, who: 8, imposter: 5, act: 2, fast: 10, rooted: 3, word: 3, thirty: 3 }, fasttime: 15, minis: Object.keys(MINI), board: 'full', rungs: 12, light: 60, kinds: ['person', 'place', 'thing', 'story'], acttime: 75, teach: false, imphint: true, brief: true, lightwrong: 'none', nowq: 'off', ttime: 30, tcats: ['film', 'music', 'sport', 'nz', 'world', 'people', 'food', 'know', 'play', 'xmas', 'bible'] };
 const saveSetup = () => { Store.set('players', G.players); Store.set('teams', { on: G.teamMode, n: G.teamCount }); Store.set('opt', G.opt); Ph.pub(); };
 const secSet = () => { const a = G.opt.secs || []; return a.length && a.length < 8 ? new Set(a) : null; };
 
@@ -2696,6 +2764,8 @@ function screenOptions(m) {
   if (has('light')) rows.push([T('Time each', 'Tyd elk'), one('light', [[45, '45 s'], [60, '60 s'], [90, '90 s']])]);
   if (has('lightwrong')) rows.push([T('A wrong answer', '’n Verkeerde antwoord'), one('lightwrong', [['none', T('Costs nothing', 'Kos niks')], ['points', T('Costs 50 points', 'Kos 50 punte')], ['time', T('Costs 5 seconds', 'Kos 5 sekondes')], ['lives', T('Three and you are out', 'Drie en jy is uit')]])]);
   if (has('fasttime')) rows.push([T('Time for each question', 'Tyd vir elke vraag'), one('fasttime', [[10, '10 s'], [15, '15 s'], [20, '20 s']])]);
+  if (has('tcats')) rows.push([T('Categories', 'Kategorieë'), h('.chips', Object.keys(TCAT).map(k => chip(B(TCAT[k]), O.tcats.includes(k), () => { O.tcats = O.tcats.includes(k) ? O.tcats.filter(x => x !== k) : O.tcats.concat(k); if (!O.tcats.length) O.tcats = ['nz']; })))]);
+  if (has('ttime')) rows.push([T('Time each', 'Tyd elk'), one('ttime', [[30, '30 s'], [45, '45 s'], [60, '60 s']])]);
   if (has('acttime')) rows.push([T('Time each', 'Tyd elk'), one('acttime', [[60, '60 s'], [75, '75 s'], [120, '120 s']])]);
   if (has('kinds')) rows.push([T('Secrets', 'Geheime'), h('.chips', Object.keys(KIND).map(k => chip(B(KIND[k]), O.kinds.includes(k), () => { O.kinds = O.kinds.includes(k) ? O.kinds.filter(x => x !== k) : O.kinds.concat(k); if (!O.kinds.length) O.kinds = ['person']; })))]);
   if (has('timer')) rows.push([T('Timer', 'Tyd'), one('timer', [[0, T('No timer', 'Geen tyd')], [40, T('Relaxed', 'Rustig')], [25, T('Normal', 'Normaal')], [12, T('Fast', 'Vinnig')]])]);
@@ -2918,6 +2988,14 @@ const RUN = {
       await leaderboard();
     }
   },
+  async thirty() {
+    const R = G.opt.rounds.thirty || 3;
+    for (let r = 1; r <= R; r++) {
+      setWhere(T('Round ', 'Ronde '), r + ' / ' + R); scene(['dawn', 'day', 'sea', 'dusk'][r % 4]);
+      for (const c of nextCons(G.cons.length)) { await thirtyGame({ con: c, items: C.thirtyCard(G.opt.tcats), time: G.opt.ttime, value: 20 }); c.mi++; }
+      await leaderboard();
+    }
+  },
   async fire() {
     for (let i = 0; ; i++) {
       await selahMoment({ quiet: i > 0 });
@@ -3054,6 +3132,11 @@ function phoneBoot() {
       const btns = (v.btns || []).map(b => h('button.btn' + (b.s ? '.sm.ghost' : ''), { onclick: () => { if (sent) return; sent = true; up(); btns.forEach(x => { x.disabled = true; }); send(v, b.v); } }, B(b.t)));
       return h('.ph-col.dr', h('.dr-head', h('.ph-top', h('b', B(v.title))), tb), h('.dr-pad', pad.el),
         h('.dr-foot', h('.row.tools', sw, h('button.btn.sm.ghost', { onclick: () => { up(); pad.feed({ x: 1 }); net.push('draw', { x: 1 }); } }, T('Clear', 'Vee uit'))), h('.row', btns)));
+    },
+    tick(v) {
+      const on = new Set(), n = h('b', '0');
+      return h('.ph-card.felt', clock(v), h('.q-text.sm', B(v.q)), h('.t30', v.items.map((t, i) => { const r = h('button.t30r.felt', { onclick: () => { if (on.has(i)) on.delete(i); else on.add(i); r.classList.toggle('on', on.has(i)); n.textContent = String(on.size); hum(); send(v, i); } }, h('span.n', String(i + 1)), h('span.t', B(t)), h('span.ck', '✓')); return r; })),
+        h('.row', h('.mid', n, ' / ' + v.items.length), h('button.btn.sm.ghost', { onclick: () => send(v, 'end') }, T('Done', 'Klaar'))));
     },
     order(v) {
       const picks = [], ns = [];
