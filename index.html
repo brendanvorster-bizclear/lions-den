@@ -452,6 +452,21 @@ html.phone .seg.lv button.on{color:#fff}
 .t30r.on .ck{opacity:1}
 .t30r.hid .t{visibility:hidden}
 html.phone .t30r{font-size:1.35rem;padding:.85rem 1rem}
+/* Heads Up */
+.hu-word{font-family:var(--disp);font-size:4.2rem;text-align:center;color:var(--ink);line-height:1.05;text-wrap:balance;padding:1rem 0}
+.hu-log{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;max-height:9.5rem;overflow:hidden}
+.hu-log .badge.ok{background:var(--grass);color:#fff}
+.hu-log .badge.no{opacity:.6}
+html.phone .ph-card.hu{align-items:center;justify-content:center;text-align:center;min-height:72vh}
+html.phone .ph-card.hu .w{font-size:4rem}
+html.phone .ph-card.hu.go{--c:var(--sky)}
+html.phone .ph-card.hu.yes{--c:var(--grass)}
+html.phone .ph-card.hu.pass{--c:var(--mustard)}
+html.phone .hu-w{font-family:var(--disp);font-size:clamp(2.6rem,13vw,5.5rem);line-height:1.05;color:#fff;text-wrap:balance;flex:1;display:grid;place-items:center}
+html.phone .ph-card.hu.pass .hu-w{color:var(--ink)}
+html.phone .hu-b{gap:1.2rem}
+/* held on its side on the forehead with rotation locked: the word still reads along the long edge */
+@media (orientation:portrait){ html.phone .ph-card.hu .hu-w{writing-mode:vertical-rl;font-size:clamp(3rem,11vh,6rem);max-height:62vh} }
 </style>
 </head>
 <body>
@@ -1532,14 +1547,15 @@ const MIX = {
     C.cards.push({ k: f[0], act: f[1].includes('a'), sec: f[1].includes('s'), t: two(f[2]), hint: two(f[3]), what: two(f[4]), ref: f[5] }); C.authored++;
   });
   /* ---- 30 Seconds: general knowledge words, by category ---- */
-  C.thirty = {}; { const had = {};
-    lines('thirty').forEach(l => { const f = flds(l); if (f.length < 2) return err('thirty', l, 'fields'); const a = (C.thirty[f[0]] = C.thirty[f[0]] || []); f[1].split(';').map(s => nice(s.trim())).filter(Boolean).forEach(t => { const k = t.toLowerCase(); if (!had[k]) { had[k] = 1; a.push(t); C.authored++; } }); }); }
+  C.thirty = {}; C.thirtyEasy = {}; { const had = {};
+    lines('thirty').forEach(l => { const f = flds(l); if (f.length < 2) return err('thirty', l, 'fields'); const ez = f[0].endsWith('!'), ck = f[0].replace('!', ''), a = (C.thirty[ck] = C.thirty[ck] || []); f[1].split(';').map(s => nice(s.trim())).filter(Boolean).forEach(t => { const k = t.toLowerCase(); if (!had[k]) { had[k] = 1; a.push(t); if (ez) C.thirtyEasy[t] = 1; C.authored++; } }); }); }
   /* Five words for one card, from different categories where possible. Words not seen yet come first. */
-  C.thirtyCard = cats => {
+  C.thirtyCard = (cats, n, easy) => {
+    n = n || 5;
     let ks = (cats && cats.length ? cats : Object.keys(C.thirty)).filter(k => k === 'bible' || (C.thirty[k] || []).length); if (!ks.length) ks = Object.keys(C.thirty);
     const out = [], order = shuffle(ks.slice());
-    for (let i = 0; out.length < 5 && i < 40; i++) {
-      const k = order[i % order.length], pool = k === 'bible' ? C.cards.filter(x => x.act).map(x => x.t) : C.thirty[k];
+    for (let i = 0; out.length < n && i < n * 8; i++) {
+      const k = order[i % order.length], all = k === 'bible' ? C.cards.filter(x => x.act && (!easy || x.k !== 'place')).map(x => x.t) : C.thirty[k], ezp = easy && k !== 'bible' ? all.filter(t => C.thirtyEasy[t]) : all, pool = ezp.length ? ezp : all;
       const key = t => '30:' + (t.en || t), free = pool.filter(t => !out.some(o => key(o) === key(t)));
       let fresh = free.filter(t => !C.seen[key(t)]);
       if (!fresh.length) { pool.forEach(t => delete C.seen[key(t)]); fresh = free; }
@@ -2156,7 +2172,7 @@ async function actGame(o) {
 }
 
 /* 30 Seconds: one player describes five words, the rest guess. */
-const TCAT = { film: bi('🎬 Film and TV', '🎬 Flieks en TV'), music: bi('🎵 Music', '🎵 Musiek'), sport: bi('🏉 Sport', '🏉 Sport'), nz: bi('🥝 Kiwi life', '🥝 Kiwi-lewe'), world: bi('🌍 Places', '🌍 Plekke'), people: bi('🧑 People', '🧑 Mense'), food: bi('🍔 Food', '🍔 Kos'), know: bi('🔬 Nature and history', '🔬 Natuur en geskiedenis'), play: bi('🎮 Games and tech', '🎮 Speletjies en tegnologie'), xmas: bi('🎄 Christmas', '🎄 Kersfees'), bible: bi('📖 Bible', '📖 Bybel') };
+const TCAT = { film: bi('🎬 Film and TV', '🎬 Flieks en TV'), music: bi('🎵 Music', '🎵 Musiek'), sport: bi('🏉 Sport', '🏉 Sport'), nz: bi('🥝 Kiwi life', '🥝 Kiwi-lewe'), world: bi('🌍 Places', '🌍 Plekke'), people: bi('🧑 People', '🧑 Mense'), food: bi('🍔 Food', '🍔 Kos'), know: bi('🔬 Nature and history', '🔬 Natuur en geskiedenis'), animals: bi('🐘 Animals', '🐘 Diere'), play: bi('🎮 Games and tech', '🎮 Speletjies en tegnologie'), xmas: bi('🎄 Christmas', '🎄 Kersfees'), bible: bi('📖 Bible', '📖 Bybel') };
 async function thirtyGame(o) {
   const c = o.con, m = member(c), S = o.time || 30, items = o.items, got = new Set(), V = o.value || 20;
   setActive(c); turnLang(c);
@@ -2193,6 +2209,46 @@ async function thirtyGame(o) {
   c.asked++; if (got.size) { c.right++; award(c, got.size * V); }
   Ph.tell([m], () => ({ tone: got.size ? 'ok' : 'no', e: got.size ? '🎉' : '⏱️', title: bi(got.size + ' of ' + items.length, got.size + ' uit ' + items.length), pts: got.size * V }));
   setActive(null);
+}
+
+/* Heads Up: one player holds a phone on the forehead and guesses the word the others describe. */
+async function headsGame(o) {
+  const c = o.con, m = member(c), S = o.time || 60, words = o.words, V = o.value || 10, res = [];
+  setActive(c); turnLang(c);
+  let phone = Ph.has(m);
+  const start = await wait(done => {
+    stage(h('.card.slim.stitch', { style: { alignItems: 'center' } }, h('.spot', m.emoji), h('.big', B(F('{n} guesses', '{n} raai', { n: m.name }))),
+      h('.mid', phone ? T('Tap Ready on the phone, then hold it on your forehead with the screen to the others.', 'Tik Gereed op die foon en hou dit dan teen jou voorkop met die skerm na die ander.') : T('Turn your back to this screen. The others describe the word.', 'Draai jou rug na hierdie skerm. Die ander beskryf die woord.')),
+      phone ? h('.mid', T('Tilt down for right. Tilt up to pass.', 'Kantel af vir reg. Kantel op om aan te gee.')) : null,
+      h('.row', phone ? null : h('button.btn.big', { onclick: () => done('tv') }, T('Start', 'Begin'), h('kbd', 'space')), phone ? h('button.btn.sm.ghost', { onclick: () => done('tv') }, T('Use this screen', 'Gebruik hierdie skerm')) : null)));
+    G.keys = k => { if (!phone && (k === ' ' || k === 'enter')) done('tv'); };
+    if (phone) { Ph.ask([m], { k: 'heads', words, secs: S }, (p, v) => { if (v === 'go') done('go'); }); Ph.keep = { [m.id]: 1 }; }
+  });
+  G.keys = null; if (start === 'tv') { phone = false; Ph.keep = null; Ph.clear(m); }
+  for (let i = 3; i > 0; i--) { stage(h('.count', String(i))); Sfx.play('tick'); await sleep(1000); }
+  Sfx.play('whoosh'); groupLang(); setActive(c);
+  const tb = tbar(), say = h('.say'), foot = h('.q-foot', say), cnt = h('b.t30n', '0'), word = h('.hu-word'), log = h('.hu-log');
+  let at = 0;
+  const mark = (i, ok) => { if (res.some(r => r.i === i) || !words[i]) return; res.push({ i, ok }); Sfx.play(ok ? 'ok' : 'pop'); cnt.textContent = String(res.filter(r => r.ok).length); log.prepend(h('span.badge' + (ok ? '.ok' : '.no'), (ok ? '✓ ' : '↷ '), B(words[i]))); };
+  const show = () => { word.textContent = ''; if (words[at]) add(word, B(words[at])); };
+  stage(h('.card.wide.stitch', h('.q-top', pill(['🙃 ', T('Heads Up', 'Kop Op')], '#9B5DE5'), pill([cnt, ' ✓'], 'var(--mustard)', '.lt')), tb, phone ? h('.hero.emoji', h('span.sticker', '🙃')) : word, log, foot));
+  add(say, [h('b', B(pname(m))), T(' guesses. Describe the word. Do not say it.', ' raai. Beskryf die woord. Moenie dit sê nie.')]);
+  await wait(done => {
+    countdown(S, { bar: tb, onEnd: () => done() });
+    if (phone) Ph.hand[m.id] && (Ph.hand[m.id].fn = (p, v) => { if (v === 'end') done(); else if (v && typeof v === 'object') mark(+v.i, !!v.ok); });
+    else {
+      const step = ok => { mark(at, ok); at++; if (at >= words.length) done(); else show(); };
+      show(); add(foot, [h('button.btn', { onclick: () => step(true) }, T('Right', 'Reg'), h('kbd', 'space')), h('button.btn.sm.ghost', { onclick: () => step(false) }, T('Pass', 'Gee aan'), h('kbd', 'P'))]);
+      G.keys = k => { if (k === ' ' || k === 'enter') step(true); else if (k === 'p') step(false); };
+    }
+  });
+  G.timers.forEach(t => t.stop()); $$('.btn', foot).forEach(b => b.remove()); G.keys = null; Sfx.play('ding'); word.remove();
+  await sleep(phone ? 600 : 0); Ph.keep = null;
+  const n = res.filter(r => r.ok).length;
+  say.textContent = ''; add(say, h('b', B(F('{n} right', '{n} reg', { n }))));
+  c.asked++; if (n) { c.right++; award(c, n * V); }
+  Ph.tell([m], () => ({ tone: n ? 'ok' : 'no', e: n ? '🎉' : '⏱️', title: bi(n + ' right', n + ' reg'), pts: n * V }));
+  await nextBtn(foot); setActive(null);
 }
 
 /* Selah: a pause to share. */
@@ -2496,8 +2552,8 @@ const Ph = {
   /* Every new screen on the big screen takes the old phone views away. */
   sweep() {
     if (!Ph.on) return;
-    Object.keys(Ph.cur).forEach(id => Ph.net.set('view/' + id, null));
-    Ph.cur = {}; Ph.hand = {};
+    const kp = Ph.keep || {};
+    Object.keys(Ph.cur).forEach(id => { if (!kp[id]) { Ph.net.set('view/' + id, null); delete Ph.cur[id]; delete Ph.hand[id]; } });
     if (Ph.nx) { Ph.nx = null; Ph.pub(); }
   },
   /* Shows a view on these players' phones and calls fn(player, value, ms) for each tap. Returns a function that takes the view away. */
@@ -2656,10 +2712,11 @@ const MODES = [
   { id: 'act', hp: bi("The player whose turn it is gets a secret card, on a phone or on this screen.", "Die speler wie se beurt dit is, kry ’n geheime kaart, op ’n foon of op hierdie skerm."), h: [bi("The player whose turn it is sees a secret card. Everyone else closes their eyes.", "Die speler wie se beurt dit is, sien ’n geheime kaart. Al die ander maak hul oë toe."), bi("That player acts it out without words, or draws it on the screen.", "Daardie speler speel dit uit sonder woorde, of teken dit op die skerm."), bi("A right guess scores for the guesser and the actor. In teams, your own team guesses.", "’n Regte raaiskoot gee punte vir die een wat raai en die een wat speel. In spanne raai jou eie span.")], e: '🎭', c: 'var(--grass)', n: bi('Act or Draw', 'Speel of Teken'), d: bi('Act it out or draw it on the screen. The rest guess.', 'Speel dit uit of teken dit op die skerm. Die res raai.'), o: ['rounds', 'acttime', 'teach'], r: [1, 2, 3] },
   { id: 'rooted', h: [bi("Each player gets a saying, custom or picture from the Bible and says what it meant back then.", "Elke speler kry ’n gesegde, gebruik of beeld uit die Bybel en sê wat dit destyds beteken het."), bi("A miss can be stolen.", "’n Mis kan gesteel word."), bi("After each answer comes a link to life today and a short thought.", "Ná elke antwoord kom ’n skakel na die lewe vandag en ’n kort gedagte.")], e: '🌱', c: '#6DB33F', n: bi('Rooted', 'Gewortel'), d: bi('What old Bible sayings and pictures meant then, and what they look like today.', 'Wat ou Bybelse gesegdes en beelde toe beteken het, en hoe dit vandag lyk.'), r: [2, 3, 5], o: ['secs', 'rounds', 'timer', 'selah'] },
   { id: 'word', h: [bi("Each player gets a moment from life today and picks the word from Scripture that fits it.", "Elke speler kry ’n oomblik uit die lewe vandag en kies die woord uit die Skrif wat daarby pas."), bi("A miss can be stolen.", "’n Mis kan gesteel word."), bi("After each answer comes what the verse meant to its first hearers and a thought for today.", "Ná elke antwoord kom wat die vers vir sy eerste hoorders beteken het en ’n gedagte vir vandag.")], e: '🧭', c: '#2A9D8F', n: bi('A Word for Today', '’n Woord vir Vandag'), d: bi('A moment from life now. Pick the verse to stand on.', '’n Oomblik uit die lewe nou. Kies die vers om op te staan.'), r: [2, 3, 5], o: ['secs', 'rounds', 'timer', 'selah'] },
-  { id: 'thirty', h: [bi("One player gets a card with five words and describes them. Nobody may say a word that is on the card.", "Een speler kry ’n kaart met vyf woorde en beskryf hulle. Niemand mag ’n woord op die kaart sê nie."), bi("Without a phone, the guessers turn their backs to this screen.", "Sonder ’n foon draai die raaiers hulle rug na hierdie skerm."), bi("Each word guessed in time scores 20 points. In teams, your own team guesses.", "Elke woord wat betyds geraai word, tel 20 punte. In spanne raai jou eie span.")], e: '⏰', c: '#E76F51', n: bi('30 Seconds', '30 Sekondes'), d: bi('Describe five things before the time runs out. General knowledge with a Kiwi flavour.', 'Beskryf vyf dinge voor die tyd uit is. Algemene kennis met ’n Kiwi-geur.'), r: [2, 3, 5, 8], o: ['tcats', 'rounds', 'ttime'] },
+  { id: 'thirty', h: [bi("One player gets a card with five words and describes them. Nobody may say a word that is on the card.", "Een speler kry ’n kaart met vyf woorde en beskryf hulle. Niemand mag ’n woord op die kaart sê nie."), bi("Without a phone, the guessers turn their backs to this screen.", "Sonder ’n foon draai die raaiers hulle rug na hierdie skerm."), bi("Each word guessed in time scores 20 points. In teams, your own team guesses.", "Elke woord wat betyds geraai word, tel 20 punte. In spanne raai jou eie span.")], e: '⏰', c: '#E76F51', n: bi('30 Seconds', '30 Sekondes'), d: bi('Describe five things before the time runs out. General knowledge with a Kiwi flavour.', 'Beskryf vyf dinge voor die tyd uit is. Algemene kennis met ’n Kiwi-geur.'), r: [2, 3, 5, 8], o: ['tcats', 'twords', 'rounds', 'ttime'] },
+  { id: 'heads', h: [bi("One player holds a phone on the forehead, with the screen to the others. The others describe the word on it.", "Een speler hou ’n foon teen die voorkop, met die skerm na die ander. Die ander beskryf die woord daarop."), bi("Tilt the phone down for a right guess. Tilt it up to pass.", "Kantel die foon af vir ’n regte raaiskoot. Kantel dit op om aan te gee."), bi("Each right guess scores 10 points. Without a phone, the word shows on this screen and the guesser looks away.", "Elke regte raaiskoot tel 10 punte. Sonder ’n foon wys die woord op hierdie skerm en die raaier kyk weg.")], e: '🙃', c: '#9B5DE5', n: bi('Heads Up', 'Kop Op'), d: bi('Phone on your forehead. The others describe, you guess.', 'Foon teen jou voorkop. Die ander beskryf, jy raai.'), r: [1, 2, 3, 5], o: ['tcats', 'twords', 'rounds', 'htime'] },
   { id: 'fire', h: [bi("A card asks one player for a story or a thought.", "’n Kaart vra een speler vir ’n storie of ’n gedagte."), bi("Share and earn points, or pass the card on.", "Deel en verdien punte, of gee die kaart aan."), bi("Some cards are for everyone to answer in a few words.", "Party kaarte is vir almal om in ’n paar woorde te antwoord.")], e: '🔥', c: '#C97B63', n: bi('Selah', 'Sela'), d: bi('Stories and good questions. Sharing earns points.', 'Stories en goeie vrae. Deel verdien punte.'), o: [] }
 ];
-const DEF = { secs: [], depth: 'mix', timer: 25, selah: 1, rounds: { mix: 10, quiz: 5, who: 8, imposter: 5, act: 2, fast: 10, rooted: 3, word: 3, thirty: 3 }, fasttime: 15, minis: Object.keys(MINI), board: 'full', rungs: 12, light: 60, kinds: ['person', 'place', 'thing', 'story'], acttime: 75, teach: false, imphint: true, brief: true, lightwrong: 'none', nowq: 'off', ttime: 30, tcats: ['film', 'music', 'sport', 'nz', 'world', 'people', 'food', 'know', 'play', 'xmas', 'bible'] };
+const DEF = { secs: [], depth: 'mix', timer: 25, selah: 1, rounds: { mix: 10, quiz: 5, who: 8, imposter: 5, act: 2, fast: 10, rooted: 3, word: 3, thirty: 3, heads: 2 }, fasttime: 15, minis: Object.keys(MINI), board: 'full', rungs: 12, light: 60, kinds: ['person', 'place', 'thing', 'story'], acttime: 75, teach: false, imphint: true, brief: true, lightwrong: 'none', nowq: 'off', ttime: 30, htime: 60, twords: 'all', tcats: ['film', 'music', 'sport', 'nz', 'world', 'people', 'food', 'know', 'animals', 'play', 'xmas', 'bible'] };
 const saveSetup = () => { Store.set('players', G.players); Store.set('teams', { on: G.teamMode, n: G.teamCount }); Store.set('opt', G.opt); Ph.pub(); };
 const secSet = () => { const a = G.opt.secs || []; return a.length && a.length < 8 ? new Set(a) : null; };
 
@@ -2766,6 +2823,8 @@ function screenOptions(m) {
   if (has('fasttime')) rows.push([T('Time for each question', 'Tyd vir elke vraag'), one('fasttime', [[10, '10 s'], [15, '15 s'], [20, '20 s']])]);
   if (has('tcats')) rows.push([T('Categories', 'Kategorieë'), h('.chips', Object.keys(TCAT).map(k => chip(B(TCAT[k]), O.tcats.includes(k), () => { O.tcats = O.tcats.includes(k) ? O.tcats.filter(x => x !== k) : O.tcats.concat(k); if (!O.tcats.length) O.tcats = ['nz']; })))]);
   if (has('ttime')) rows.push([T('Time each', 'Tyd elk'), one('ttime', [[30, '30 s'], [45, '45 s'], [60, '60 s']])]);
+  if (has('twords')) rows.push([T('Words', 'Woorde'), one('twords', [['all', T('All words', 'Alle woorde')], ['easy', T('Easy words', 'Maklike woorde')]])]);
+  if (has('htime')) rows.push([T('Time each', 'Tyd elk'), one('htime', [[45, '45 s'], [60, '60 s'], [90, '90 s']])]);
   if (has('acttime')) rows.push([T('Time each', 'Tyd elk'), one('acttime', [[60, '60 s'], [75, '75 s'], [120, '120 s']])]);
   if (has('kinds')) rows.push([T('Secrets', 'Geheime'), h('.chips', Object.keys(KIND).map(k => chip(B(KIND[k]), O.kinds.includes(k), () => { O.kinds = O.kinds.includes(k) ? O.kinds.filter(x => x !== k) : O.kinds.concat(k); if (!O.kinds.length) O.kinds = ['person']; })))]);
   if (has('timer')) rows.push([T('Timer', 'Tyd'), one('timer', [[0, T('No timer', 'Geen tyd')], [40, T('Relaxed', 'Rustig')], [25, T('Normal', 'Normaal')], [12, T('Fast', 'Vinnig')]])]);
@@ -2992,7 +3051,15 @@ const RUN = {
     const R = G.opt.rounds.thirty || 3;
     for (let r = 1; r <= R; r++) {
       setWhere(T('Round ', 'Ronde '), r + ' / ' + R); scene(['dawn', 'day', 'sea', 'dusk'][r % 4]);
-      for (const c of nextCons(G.cons.length)) { await thirtyGame({ con: c, items: C.thirtyCard(G.opt.tcats), time: G.opt.ttime, value: 20 }); c.mi++; }
+      for (const c of nextCons(G.cons.length)) { await thirtyGame({ con: c, items: C.thirtyCard(G.opt.tcats, 5, G.opt.twords === 'easy'), time: G.opt.ttime, value: 20 }); c.mi++; }
+      await leaderboard();
+    }
+  },
+  async heads() {
+    const R = G.opt.rounds.heads || 2;
+    for (let r = 1; r <= R; r++) {
+      setWhere(T('Round ', 'Ronde '), r + ' / ' + R); scene(['dusk', 'day', 'sea', 'dawn'][r % 4]);
+      for (const c of nextCons(G.cons.length)) { await headsGame({ con: c, words: C.thirtyCard(G.opt.tcats, 30, G.opt.twords === 'easy'), time: G.opt.htime, value: 10 }); c.mi++; }
       await leaderboard();
     }
   },
@@ -3137,6 +3204,23 @@ function phoneBoot() {
       const on = new Set(), n = h('b', '0');
       return h('.ph-card.felt', clock(v), h('.q-text.sm', B(v.q)), h('.t30', v.items.map((t, i) => { const r = h('button.t30r.felt', { onclick: () => { if (on.has(i)) on.delete(i); else on.add(i); r.classList.toggle('on', on.has(i)); n.textContent = String(on.size); hum(); send(v, i); } }, h('span.n', String(i + 1)), h('span.t', B(t)), h('span.ck', '✓')); return r; })),
         h('.row', h('.mid', n, ' / ' + v.items.length), h('button.btn.sm.ghost', { onclick: () => send(v, 'end') }, T('Done', 'Klaar'))));
+    },
+    /* Heads Up. The phone runs the words itself, so a tilt shows the next word at once. nz is how far the screen faces up (1) or down (-1). */
+    heads(v) {
+      const box = h('.ph-card.felt.hu'), words = v.words || [];
+      let i = 0, on = false, armed = true, t0 = 0, tm = null, done = false;
+      const end = () => { if (done) return; done = true; on = false; clearInterval(tm); window.removeEventListener('deviceorientation', tilt); send(v, 'end'); box.className = 'ph-card felt hu'; box.textContent = ''; add(box, [h('.w', '⏰'), h('.ph-h', T('Time', 'Tyd'))]); };
+      const word = () => { box.className = 'ph-card felt hu go'; box.textContent = ''; add(box, [h('.hu-w', B(words[i])), h('.row.hu-b', h('button.btn.sm.ghost', { onclick: () => step(false) }, T('Pass', 'Gee aan')), h('button.btn', { onclick: () => step(true) }, T('Right', 'Reg')))]); };
+      const step = ok => { if (!on) return; on = false; hum(); send(v, { i, ok: ok ? 1 : 0 }); box.className = 'ph-card felt hu ' + (ok ? 'yes' : 'pass'); box.textContent = ''; add(box, h('.hu-w', ok ? T('Right', 'Reg') : T('Pass', 'Gee aan')));
+        setTimeout(() => { if (done) return; i++; if (i >= words.length) return end(); on = true; word(); }, 650); };
+      function tilt(e) { if (e.beta == null || e.gamma == null) return; const r = Math.PI / 180, nz = Math.cos(e.beta * r) * Math.cos(e.gamma * r);
+        if (Math.abs(nz) < .3) armed = true; else if (armed && on && Math.abs(nz) > .6) { armed = false; step(nz < 0); } }
+      const run = () => { let n = 3; box.className = 'ph-card felt hu'; const tick = () => { box.textContent = ''; add(box, h('.hu-w', String(n))); };
+        tick(); const iv = setInterval(() => { n--; if (n > 0) return tick(); clearInterval(iv); on = true; armed = false; t0 = Date.now(); word(); tm = setInterval(() => { if (Date.now() - t0 >= v.secs * 1000) end(); }, 200); }, 1000); };
+      const go = async () => { try { const D = window.DeviceOrientationEvent; if (D && D.requestPermission) await D.requestPermission(); } catch (e) { /* the buttons still work */ }
+        window.addEventListener('deviceorientation', tilt); wake(); send(v, 'go'); run(); };
+      add(box, [h('.w', '🙃'), h('.mid', T('Tap Ready. Then hold the phone on your forehead, screen to the others.', 'Tik Gereed. Hou dan die foon teen jou voorkop, skerm na die ander.')), h('.mid', T('Tilt down for right. Tilt up to pass.', 'Kantel af vir reg. Kantel op om aan te gee.')), h('button.btn.big', { onclick: e => { e.currentTarget.disabled = true; go(); } }, T('Ready', 'Gereed'))]);
+      return box;
     },
     order(v) {
       const picks = [], ns = [];
