@@ -1550,6 +1550,8 @@ const MIX = {
   /* ---- 30 Seconds: general knowledge words, by category ---- */
   C.thirty = {}; C.thirtyEasy = {}; { const had = {};
     lines('thirty').forEach(l => { const f = flds(l); if (f.length < 2) return err('thirty', l, 'fields'); const ez = f[0].endsWith('!'), ck = f[0].replace('!', ''), a = (C.thirty[ck] = C.thirty[ck] || []); f[1].split(';').map(s => nice(s.trim())).filter(Boolean).forEach(t => { const k = t.toLowerCase(); if (!had[k]) { had[k] = 1; a.push(t); if (ez) C.thirtyEasy[t] = 1; C.authored++; } }); }); }
+  C.thirtyAf = {}; { const all = {}; Object.values(C.thirty).forEach(a => a.forEach(t => { all[t] = 1; }));
+    lines('thirtyaf').forEach(l => l.split(';').forEach(p => { const i = p.indexOf('='); if (i < 0) return; const en = nice(p.slice(0, i).trim()), af = nice(p.slice(i + 1).trim()); if (!all[en]) return err('thirtyaf', en, 'no such word'); if (af) C.thirtyAf[en] = af; })); }
   /* Five words for one card, from different categories where possible. Words not seen yet come first. */
   C.thirtyCard = (cats, n, easy) => {
     n = n || 5;
@@ -1563,7 +1565,7 @@ const MIX = {
       if (!fresh.length) continue;
       const t = pick(fresh); C.seen[key(t)] = 1; out.push(t);
     }
-    return out;
+    return out.map(t => (typeof t === 'string' && C.thirtyAf[t] ? { en: t, af: C.thirtyAf[t] } : t));
   };
   lines('share').forEach(l => { const f = flds(l); (C.share[f[0]] = C.share[f[0]] || []).push(two(f[1])); C.authored++; });
 
@@ -2469,7 +2471,9 @@ const Ph = {
     const net = Ph.net = Net.open(Ph.code); Ph.on = true;
     if (isNew) net.set('', null); else ['view', 'in', 'draw'].forEach(k => net.set(k, null));
     Ph.offs = [
-      net.state(on => { if (on) { net.gone('hp'); net.set('hp', true); Ph.pub(); } }),
+      net.state(on => { Ph.live = on; if (on) { net.gone('hp'); net.set('hp', true); Ph.pub(); } }),
+      /* An older page of this game, such as the one before a refresh, takes the mark away when its line closes. This page puts it back. */
+      net.watch('hp', v => { if (!v && Ph.on && Ph.live !== false) setTimeout(() => { if (Ph.on && Ph.net === net) { net.gone('hp'); net.set('hp', true); } }, 300); }),
       net.watch('pres', v => { Ph.pres = v || {}; Ph.mark(); }),
       net.watch('join', v => Ph.joins(v || {})),
       net.stream('in', x => Ph.input(x))
@@ -3213,7 +3217,7 @@ function phoneBoot() {
     heads(v) {
       const box = h('.ph-card.felt.hu'), words = v.words || [];
       let seen = false, i = 0, on = false, armed = true, t0 = 0, tm = null, done = false;
-      const end = () => { if (done) return; done = true; on = false; clearInterval(tm); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('resize', fit); send(v, 'end'); box.className = 'ph-card felt hu'; box.textContent = ''; add(box, [h('.w', '⏰'), h('.ph-h', T('Time', 'Tyd'))]); };
+      const end = () => { if (done) return; done = true; on = false; clearInterval(tm); window.removeEventListener('deviceorientation', tilt); window.removeEventListener('resize', fit); try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) { /* nothing to leave */ } send(v, 'end'); box.className = 'ph-card felt hu'; box.textContent = ''; add(box, [h('.w', '⏰'), h('.ph-h', T('Time', 'Tyd'))]); };
       /* the word takes the largest size that still fits its box */
       const fit = () => { const w = box.querySelector('.hu-w'); if (!w) return; let s = 220; w.style.fontSize = s + 'px'; while (s > 22 && (w.scrollHeight > w.clientHeight + 1 || w.scrollWidth > w.clientWidth + 1)) { s -= 6; w.style.fontSize = s + 'px'; } };
       const word = () => { box.className = 'ph-card hu go'; box.textContent = ''; add(box, [h('.hu-w', h('span', B(words[i]))), seen ? null : h('.row.hu-b', h('button.btn.sm.ghost', { onclick: () => step(false) }, T('Pass', 'Gee aan')), h('button.btn', { onclick: () => step(true) }, T('Right', 'Reg')))]); fit(); };
@@ -3223,7 +3227,8 @@ function phoneBoot() {
         if (Math.abs(nz) < .3) armed = true; else if (armed && on && Math.abs(nz) > .6) { armed = false; step(nz < 0); } }
       const run = () => { let n = 3; box.className = 'ph-card hu go'; const tick = () => { box.textContent = ''; add(box, h('.hu-w', h('span', String(n)))); fit(); };
         tick(); const iv = setInterval(() => { n--; if (n > 0) return tick(); clearInterval(iv); on = true; armed = false; t0 = Date.now(); word(); tm = setInterval(() => { if (Date.now() - t0 >= v.secs * 1000) end(); }, 200); }, 1000); };
-      const go = async () => { try { const D = window.DeviceOrientationEvent; if (D && D.requestPermission) await D.requestPermission(); } catch (e) { /* the buttons still work */ }
+      const go = async () => { try { const d = document.documentElement, fs = d.requestFullscreen || d.webkitRequestFullscreen; if (fs) Promise.resolve(fs.call(d, { navigationUI: 'hide' })).catch(() => {}); } catch (e) { /* this browser keeps its bars */ }
+        try { const D = window.DeviceOrientationEvent; if (D && D.requestPermission) await D.requestPermission(); } catch (e) { /* the buttons still work */ }
         window.addEventListener('deviceorientation', tilt); window.addEventListener('resize', fit); wake(); send(v, 'go'); run(); };
       add(box, [h('.w', '🙃'), h('.mid', T('Tap Ready. Then hold the phone on your forehead, screen to the others.', 'Tik Gereed. Hou dan die foon teen jou voorkop, skerm na die ander.')), h('.mid', T('Tilt down for right. Tilt up to pass.', 'Kantel af vir reg. Kantel op om aan te gee.')), h('button.btn.big', { onclick: e => { e.currentTarget.disabled = true; go(); } }, T('Ready', 'Gereed'))]);
       return box;
