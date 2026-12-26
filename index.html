@@ -3144,8 +3144,11 @@ function phoneBoot() {
   const send = (v, val) => net.push('in', { p: me.id, n: v.n, v: val, t: Date.now() - shownAt });
   let touched = false;
   const hum = () => { try { if (touched && navigator.vibrate) navigator.vibrate(35); } catch (e) { /* not on this phone */ } };
-  const wake = () => { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {}); } catch (e) { /* the screen may dim */ } };
-  document.addEventListener('pointerdown', () => { touched = true; wake(); }, { once: true });
+  /* Keeps the phone screen on while the game page shows. The phone can drop the lock at any time, so it is taken again on a touch, on return to the page and every 15 seconds. */
+  let lock = null;
+  const wake = () => { try { if (!navigator.wakeLock || document.visibilityState !== 'visible' || (lock && !lock.released)) return; navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); }).catch(() => {}); } catch (e) { /* the screen may dim */ } };
+  document.addEventListener('pointerdown', () => { touched = true; wake(); });
+  setInterval(wake, 15000); wake();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
 
   /* A clock belongs to its view and stops when the next view comes. It starts with the share of time that is left on the big screen. */
