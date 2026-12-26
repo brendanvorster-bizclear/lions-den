@@ -3352,7 +3352,11 @@ function phoneBoot() {
   bar(); main();
   seqT = setTimeout(() => { if (!pub) stage(big('🤔', B(F('No game with code {c} is open', 'Geen speletjie met kode {c} is oop nie', { c: code })), T('Check the code on the big screen.', 'Kyk na die kode op die groot skerm.'), other())); }, 8000);
   net.state(on => { online = on; if (on) { net.gone('pres/' + dev); net.set('pres/' + dev, true); } footer(); });
-  net.watch('pres', v => { pres = v || {}; if (key[0] === 's') fillSeats(); });
+  /* After the screen was off, the old line can close late and take this phone's mark away. The phone puts it back, so the game uses the phone again. */
+  const here = () => { if (online) { net.gone('pres/' + dev); net.set('pres/' + dev, true); } };
+  net.watch('pres', v => { pres = v || {}; if (online && !pres[dev]) setTimeout(() => { if (online && !pres[dev]) here(); }, 300); if (key[0] === 's') fillSeats(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { here(); setTimeout(here, 2500); } });
+  setInterval(() => { if (document.visibilityState === 'visible' && online && !pres[dev]) here(); }, 5000);
   net.watch('hp', v => { hostOn = !!v; footer(); });
   net.watch('pub', v => { if (v && v.roster === undefined) v.roster = []; pub = v; if (v) clearTimeout(seqT); seat(); });
 }
