@@ -247,7 +247,7 @@ body.phone{-webkit-touch-callout:none}
 .pm{flex:0 1 auto;display:flex;flex-direction:column;gap:8px;padding:4px 12px;min-height:0}
 #ph.nofan .pm{flex:1;justify-content:center}
 .pm-info{display:flex;flex-direction:column;gap:7px;align-items:center}
-.pm.tight1 .plink,.pm.tight2 .pstats,.pm.tight3 .pmini{display:none}
+.pm.tight1 .plink,.pm.tight2 .pstats,.pm.tight3 .pmini,.pm.tight4 .pact,.pm.tight5 .ptip{display:none}
 .pmini{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:rgba(0,0,0,.22);border-radius:14px;padding:8px 12px;width:100%}
 .pm-row{display:flex;gap:6px;align-items:flex-start;justify-content:center;flex-wrap:wrap}
 .pm-row .fcd{width:42px}
@@ -473,6 +473,46 @@ body.phone .party{position:fixed;z-index:60}
 .ch{position:absolute;width:42px;height:27px;filter:drop-shadow(0 1.5px 1px rgba(0,0,0,.4))}
 .ch .e{fill:var(--k);stroke:rgba(0,0,0,.45);stroke-width:.8}.ch .m{fill:#FBF6E9}.ch .r{fill:none;stroke:#FBF6E9;stroke-width:2.4;stroke-dasharray:6 5.2}.ch .c{fill:rgba(255,255,255,.2)}
 .d1{--k:#cfc8b4}.d5{--k:#C8102E}.d10{--k:#1565C0}.d25{--k:#1d8a4e}.d50{--k:#20242b}.d500{--k:#c99a2e}
+
+.fc .rk.jb{font-size:146px;letter-spacing:-7px;font-weight:700}.fc .rk.jb.ten{font-size:118px;letter-spacing:-15px}
+/* ---------- coming back to a seat ---------- */
+.pback2{display:flex;flex-direction:column;gap:8px}.pback2:empty{display:none}
+.pb2-t{font:500 15px 'DM Sans',sans-serif;text-align:center}
+.pb2-l{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pb2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;font:600 18px 'DM Sans',sans-serif;color:var(--ink);background:var(--card);border:0;border-radius:26px;padding:7px 16px 7px 8px;min-height:48px;max-width:100%}
+.pb2 .av{width:34px;height:34px;font-size:20px}.pb2.busy{background:rgba(251,246,233,.62)}.pb2.on{box-shadow:0 0 0 3px var(--brass2)}
+.pb2 small{flex-basis:100%;font:500 14px 'DM Sans',sans-serif}
+/* ---------- text and card size on a phone ---------- */
+.sizes button{line-height:1;min-width:52px;font-weight:700}.sizes button:nth-child(1){font-size:15px}.sizes button:nth-child(2){font-size:21px}.sizes button:nth-child(3){font-size:28px}
+[data-size="1"]{--z:1.26;--zi:.794}[data-size="2"]{--z:1.5;--zi:.667}
+@media (orientation:landscape) and (max-height:520px){[data-size="1"]{--z:1.14;--zi:.877}[data-size="2"]{--z:1.28;--zi:.781}}
+:is([data-size="1"],[data-size="2"]) body.phone :is(.pt,.ps,.pn,.pm,.pa,.psheet,.pjoin,.pcenter,.pover,.pf-tot,.peek-t,#toast,#net){zoom:var(--z)}
+:is([data-size="1"],[data-size="2"]) body.phone .psheet{max-height:calc(88dvh*var(--zi));max-width:none}
+:is([data-size="1"],[data-size="2"]) body.phone .psheet.arr{height:calc(96dvh*var(--zi));max-height:none}
+:is([data-size="1"],[data-size="2"]) body.phone .pgrid{zoom:var(--zi)}
+:is([data-size="1"],[data-size="2"]) body.phone .bigb{max-height:38vh}
+:is([data-size="1"],[data-size="2"]) body.phone :is(.ps,#ph.turn .ps){color:#fff;font-weight:600;padding:5px 38px}
+:is([data-size="1"],[data-size="2"]) body.phone :is(.pn,.pb2-t,.peek-t){color:#fff;opacity:1;font-weight:500}
+:is([data-size="1"],[data-size="2"]) body.phone .pb{border-width:2px;padding:6px 10px}
+:is([data-size="1"],[data-size="2"]) body.phone .pb:disabled{opacity:.5}
+:is([data-size="1"],[data-size="2"]) body.phone .hc.dim{filter:brightness(.72)}
+:is([data-size="1"],[data-size="2"]) body.phone .pk{height:min(88%,330px);max-width:46%}
+:is([data-size="1"],[data-size="2"]) body.phone .pm-row{gap:4px}
+:is([data-size="1"],[data-size="2"]) body.phone .pt-me .nm{display:none}
+.pback2 .plink{align-self:center}
+@media (max-height:700px) and (orientation:portrait),(max-width:379px){[data-size="2"]{--z:1.36;--zi:.735}[data-size="1"]{--z:1.2;--zi:.833}}
+:is([data-size="1"],[data-size="2"]) body.phone .pjoin>.pb.pri.wide{position:static}
+:is([data-size="1"],[data-size="2"]) body.phone .pjoin>*{flex-shrink:0}
+:is([data-size="1"],[data-size="2"]) body.phone .pavs{grid-template-columns:repeat(auto-fit,minmax(38px,1fr))}
+:is([data-size="1"],[data-size="2"]) body.phone .pavs button{min-width:0;font-size:20px}
+:is([data-size="1"],[data-size="2"]) body.phone .pjoin h1{font-size:24px;margin:0}
+:is([data-size="1"],[data-size="2"]) body.phone .bigb{min-height:78px;margin-bottom:12px}
+:is([data-size="1"],[data-size="2"]) body.phone .pk{height:min(76%,330px)}
+:is([data-size="1"],[data-size="2"]) body.phone .peek-t{white-space:normal;font-size:13px;padding:0 10px}
+:is([data-size="1"],[data-size="2"]) body.phone :is(.pa,.pm){padding-top:3px;padding-bottom:3px}
+:is([data-size="1"],[data-size="2"]) body.phone .pjoin .pavs{order:3}
+:is([data-size="1"],[data-size="2"]) body.phone .pjoin .pb.ghost.wide{order:4}
+:is([data-size="1"],[data-size="2"]) body.phone #toast{width:max-content;max-width:calc(92vw*var(--zi));padding:8px 14px}
 </style>
 </head>
 <body>
@@ -962,6 +1002,7 @@ firebase/app/dist/esm/index.esm.js:
   const NOUN = {
     card: [bi('card', 'kaart'), bi('cards', 'kaarte')], point: [bi('point', 'punt'), bi('points', 'punte')], trick: [bi('trick', 'slag'), bi('tricks', 'slae')],
     pair: [bi('pair', 'paar'), bi('pairs', 'pare')], life: [bi('life', 'lewe'), bi('lives', 'lewens')], group: [bi('group', 'groep'), bi('groups', 'groepe')],
+    player: [bi('player', 'speler'), bi('players', 'spelers')],
     book: [bi('book', 'boek'), bi('books', 'boeke')], chip: [bi('chip', 'skyfie'), bi('chips', 'skyfies')],
     cardleft: [bi('card left', 'kaart oor'), bi('cards left', 'kaarte oor')], against: [bi('point against', 'punt teen'), bi('points against', 'punte teen')]
   };
@@ -1811,7 +1852,7 @@ firebase/app/dist/esm/index.esm.js:
         if (inn.size === 1) {
           const w = [...inn][0], n = pot(); bank.add(w, n); ctx.L.pot = 0; ctx.seat(w, { win: true, chips: bank.get(w) }); ctx.tense(0); ctx.fx('chips');
           ctx.say(F('{p} wins {n}', '{p} wen {n}', { p: nm(w), n }), { p: w, k: 'win' }); ctx.me(w, { say: F('You win {n}', 'Jy wen {n}', { n }) });
-          await ctx.hold(1800);
+          await ctx.hold(900); await ctx.next();
         } else {
           const ev = {}; for (const p of inn) { ctx.put(ctx.hand(p).slice(), 'spot:' + p, { up: true }); ctx.me(p, { own: ctx.z('spot:' + p).slice(), peek: 0 }); }
           ctx.fx('flip'); ctx.tense(0.8); await ctx.hold(1500);
@@ -1962,7 +2003,8 @@ firebase/app/dist/esm/index.esm.js:
           ctx.say(who.length < 2 ? F('{a} is knocked out', '{a} is uitgeklop', { a: list }) : F('{a} are knocked out', '{a} is uitgeklop', { a: list }), { k: 'bad' }); await ctx.hold(1800);
         }
         const mx = Math.max(...alive.map(p => tricks[p])), top = alive.filter(p => tricks[p] === mx); chooser = ctx.pick(top); tie = top.length > 1;
-        alive = alive.filter(p => tricks[p]); n--;
+        alive = alive.filter(p => tricks[p]); n--; ctx.tense(0);
+        if (alive.length > 1 && n >= 1) await ctx.next();
       }
       const winner = alive.length === 1 ? alive[0] : chooser, order = [winner].concat(gone.filter(p => p !== winner).reverse()).concat(alive.filter(p => p !== winner));
       ctx.tense(0); ctx.turn(winner); ctx.seat(winner, { win: true }); ctx.fx('win', { p: winner }); ctx.say(F('{p} wins', '{p} wen', { p: nm(winner) }), { p: winner, k: 'win' }); await ctx.hold(1500);
@@ -2044,15 +2086,19 @@ firebase/app/dist/esm/index.esm.js:
     tag: bi('Play cards face down and say what they are. Lie well, or catch a liar.', 'Speel kaarte onderstebo en sê wat hulle is. Lieg goed, of vang ’n leuenaar.'),
     how: [
       bi('The ranks go in order: aces, twos, threes, up to kings, then aces again. On your turn you must play the next rank.', 'Die range gaan in volgorde: ase, twees, drieë, tot konings, dan weer ase. Op jou beurt moet jy die volgende rang speel.'),
-      bi('Lift one to four cards and play them face down. They can be any cards.', 'Lig een tot vier kaarte en speel hulle onderstebo. Dit kan enige kaarte wees.'),
+      bi('Lift one to four cards and play them face down. They can be any cards. With two decks you can play up to eight, with three decks up to twelve.', 'Lig een tot vier kaarte en speel hulle onderstebo. Dit kan enige kaarte wees. Met twee pakke kan jy tot agt speel, met drie pakke tot twaalf.'),
       bi('Any other player can tap Cheat. The cards turn over. A liar takes the whole pile. If the play was true, the caller takes it.', 'Enige ander speler kan Kul tik. Die kaarte draai om. ’n Leuenaar vat die hele stapel. As dit waar was, vat die roeper die stapel.'),
+      bi('With no time limit, the game goes on when every other player has tapped I believe it.', 'Sonder ’n tydperk gaan die spel aan wanneer elke ander speler Ek glo dit getik het.'),
       bi('The first player with no cards wins.', 'Die eerste speler sonder kaarte wen.')
     ],
-    opts: [{ id: 'window', t: bi('Time to call', 'Tyd om te roep'), c: [[3000, bi('3 seconds', '3 sekondes')], [5000, bi('5 seconds', '5 sekondes')], [8000, bi('8 seconds', '8 sekondes')]], d: 5000 }],
+    opts: [{ id: 'window', t: bi('Time to call', 'Tyd om te roep'), c: [[3000, bi('3 seconds', '3 sekondes')], [5000, bi('5 seconds', '5 sekondes')], [8000, bi('8 seconds', '8 sekondes')], [0, bi('No limit', 'Geen perk')]], d: 5000 },
+      { id: 'decks', t: bi('Decks of cards', 'Pakke kaarte'), c: [[1, '1'], [2, '2'], [3, '3']], d: 1 }],
     async run(ctx) {
       const P = ctx.ids, o = ctx.opt, nm = p => ctx.name(p);
       ctx.clear(); ctx.lay = { kind: 'pile' }; ctx.say(bi('Shuffle and deal', 'Skommel en deel uit'));
-      ctx.newDeck(1); await ctx.t(900); await ctx.deal(Math.ceil(52 / P.length), { gap: 45 });
+      /* No more than 26 cards each, so that a hand still fits on a phone. */
+      const D = Math.max(1, Math.min(o.decks || 1, Math.floor(P.length / 2))), M = 4 * D;
+      ctx.newDeck(D); await ctx.t(900); await ctx.deal(Math.ceil(52 * D / P.length), { gap: 45 / D });
       let cur = P[0], k = 0, winner = null, turns = 0;
       const pill = () => ctx.info(F('Pile: {n}', 'Stapel: {n}', { n: root.CE.cnt(ctx.count('pile'), 'card') })); pill();
       ctx.mini = () => ({ row: [{ b: 1, n: ctx.count('pile') }], note: F('Rank now: {r}', 'Rang nou: {r}', { r: rname(SEQ[k % 13], 2) }) });
@@ -2061,14 +2107,25 @@ firebase/app/dist/esm/index.esm.js:
         ctx.center(F('{p} must play {r}', '{p} moet {r} speel', { p: nm(cur), r: rname(need, 2) }));
         const r = await ctx.input({
           who: [cur],
-          view: p => (p === cur ? { sel: 'multi', ok: hand.slice(), max: 4, say: F('Play one to four cards as {r}', 'Speel een tot vier kaarte as {r}', { r: rname(need, 2) }), btns: [{ id: 'go', t: F('Play as {r}', 'Speel as {r}', { r: rname(need, 2) }), sel: [1, 4], k: 'pri' }] } : null),
-          on: (p, a) => { if (a.k !== 'btn' || a.id !== 'go' || !Array.isArray(a.c)) return; const cards = [...new Set(a.c)]; if (!cards.length || cards.length > 4 || cards.some(c => !hand.includes(c))) return; return cards; },
+          view: p => (p === cur ? { sel: 'multi', ok: hand.slice(), max: M, say: F('Play one to {m} cards as {r}', 'Speel een tot {m} kaarte as {r}', { m: { 4: bi('four', 'vier'), 8: bi('eight', 'agt'), 12: bi('twelve', 'twaalf') }[M], r: rname(need, 2) }), btns: [{ id: 'go', t: F('Play as {r}', 'Speel as {r}', { r: rname(need, 2) }), sel: [1, M], k: 'pri' }] } : null),
+          on: (p, a) => { if (a.k !== 'btn' || a.id !== 'go' || !Array.isArray(a.c)) return; const cards = [...new Set(a.c)]; if (!cards.length || cards.length > M || cards.some(c => !hand.includes(c))) return; return cards; },
           auto: () => { const tr = hand.filter(c => cr(c) === need); return { k: 'btn', id: 'go', c: tr.length && ctx.rnd() < 0.8 ? tr : ctx.shuffle(hand).slice(0, 1 + ctx.int(Math.min(2, hand.length))) }; }
         });
         const cards = r.v, honest = cards.every(c => cr(c) === need), last = cards.length === hand.length, claim = F(last ? '{p} says {n} {r}. No cards left' : '{p} says {n} {r}', last ? '{p} sê {n} {r}. Geen kaarte oor nie' : '{p} sê {n} {r}', { p: nm(cur), n: cards.length, r: rname(need, cards.length) });
         ctx.put(cards, 'pile', { up: false }); pill(); ctx.fx('card');
-        const will={}; P.forEach(p=>{ if(p!==cur) will[p] = ctx.hand(p).filter(c=>cr(c)===need).length+cards.length>4 || ctx.rnd()<(hand.length?0.08:0.5); }); ctx.center(claim); ctx.say(claim, { p: cur }); ctx.tense(last ? 0.85 : 0);
-        const rc = await ctx.input({
+        const will={}; P.forEach(p=>{ if(p!==cur) will[p] = ctx.hand(p).filter(c=>cr(c)===need).length+cards.length>M || ctx.rnd()<(hand.length?0.08:0.5); }); ctx.center(claim); ctx.say(claim, { p: cur }); ctx.tense(last ? 0.85 : 0);
+        /* With no limit, every other player answers: cheat, or I believe it. */
+        const free = o.window === 0, wait = new Set(P.filter(p => p !== cur)); let rc = free ? { late: true } : null;
+        while (free && wait.size) {
+          const x = await ctx.input({
+            who: [...wait], turn: false, each: true,
+            view: p => (wait.has(p) ? { say: bi('Is it true?', 'Is dit waar?'), big: { id: 'cheat', t: bi('Cheat!', 'Kul!'), sub: claim }, btns: [{ id: 'ok', t: bi('I believe it', 'Ek glo dit'), k: 'pri' }] } : p === cur ? { say: bi('Wait, and keep a straight face', 'Wag, en hou jou gesig in die plooi') } : { say: bi('Waiting for the others', 'Wag vir die ander') }),
+            on: (p, a) => (!wait.has(p) ? undefined : a.k === 'tap' ? 'cheat' : a.k === 'btn' && a.id === 'ok' ? 'ok' : undefined), auto: p => (will[p] ? { k: 'tap' } : { k: 'btn', id: 'ok' })
+          });
+          if (x.v === 'cheat') { rc = x; break; } wait.delete(x.p);
+          if (wait.size) ctx.say(F('{c}. Waiting for {w}', '{c}. Wag vir {w}', { c: claim, w: wait.size > 2 ? root.CE.cnt(wait.size, 'player') : bi([...wait].map(nm).join(' and '), [...wait].map(nm).join(' en ')) }), { p: cur });
+        }
+        if (!free) rc = await ctx.input({
           who: P.filter(p => p !== cur), ms: o.window || 5000, turn: false, loose: true,
           view: p => (p !== cur ? { say: bi('Tap Cheat if you think it is a lie', 'Tik Kul as jy dink dit is ’n leuen'), big: { id: 'cheat', t: bi('Cheat!', 'Kul!'), sub: claim } } : { say: bi('Wait, and keep a straight face', 'Wag, en hou jou gesig in die plooi') }),
           on: (p, a) => (a.k === 'tap' ? 1 : undefined), auto: p => (will[p] ? {k:'tap'} : null)
@@ -2453,6 +2510,7 @@ firebase/app/dist/esm/index.esm.js:
         await ctx.hold(2200);
         alive = alive.filter(p => lives[p] > 0); P.forEach(sub);
         if (!alive.length) alive = [losers[losers.length - 1]];
+        if (alive.length > 1) await ctx.next();
       }
       const winner = alive[0];
       ctx.L.spoons = 0; ctx.turn(winner); ctx.seat(winner, { win: true }); ctx.fx('win', { p: winner }); ctx.say(F('{p} wins', '{p} wen', { p: nm(winner) }), { p: winner, k: 'win' }); await ctx.hold(1500);
@@ -2570,10 +2628,10 @@ const Store = (() => {
 /* ---------- settings, kept per device ---------- */
 const Cfg = Object.assign({
   anim: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'full',
-  deck: 'classic', snd: true, lang: 'en', help: true, vib: true, susp: true, open: false
+  deck: 'classic', snd: true, lang: 'en', help: true, vib: true, susp: true, adv: 'tap', size: 0, open: false
 }, Store.get('cfg', {}));
 if (PHONE && Cfg.lang === 'both') Cfg.lang = 'en';
-function applyCfg() { const d = document.documentElement; d.dataset.anim = Cfg.anim; d.dataset.deck = Cfg.deck; d.lang = Cfg.lang === 'af' ? 'af' : 'en'; }
+function applyCfg() { const d = document.documentElement; d.dataset.anim = Cfg.anim; d.dataset.deck = Cfg.deck; d.dataset.size = PHONE ? Cfg.size : 0; d.lang = Cfg.lang === 'af' ? 'af' : 'en'; }
 function saveCfg(patch) { Object.assign(Cfg, patch); Store.set('cfg', Cfg); applyCfg(); }
 const SPD = () => ({ full: 1, quick: 0.5, off: 0 }[Cfg.anim]);
 
@@ -2611,10 +2669,12 @@ const PIPS = (() => {
     9: eight.concat([[M, m]]), T: eight.concat([[M, 114], [M, 236, 1]])
   };
 })();
-function faceSvg(id, mini) {
+/* mini: a small card with one large rank and suit. jumbo: a fan card for the larger sizes, readable from its left edge. */
+function faceSvg(id, mini, jumbo) {
   const r = id[0], s = id[1], lab = rlab(r);
   const use = (x, y, sz, flip) => `<use href="#s-${s}" x="${x - sz / 2}" y="${y - sz / 2}" width="${sz}" height="${sz}"${flip ? ` transform="rotate(180 ${x} ${y})"` : ''}/>`;
   if (mini) return `<svg class="fc mini s${s}" viewBox="0 0 250 350" aria-hidden="true"><text class="rk big${lab === '10' ? ' ten' : ''}" x="125" y="158">${lab}</text>${use(125, 250, 124)}</svg>`;
+  if (jumbo) return `<svg class="fc s${s}" viewBox="0 0 250 350" aria-hidden="true"><text class="rk jb${lab === '10' ? ' ten' : ''}" x="71" y="124">${lab}</text>${use(71, 186, 92)}<g class="pp">${use(176, 262, 118)}</g></svg>`;
   const ix = `<text class="rk${lab === '10' ? ' ten' : ''}" x="37" y="62">${lab}</text>${use(37, 99, 46)}`;
   let mid;
   if (PIPS[r]) { const sz = PIPS[r].length > 6 ? 40 : 46; mid = PIPS[r].map(p => use(p[0], p[1], sz, p[2])).join(''); }
@@ -2991,7 +3051,7 @@ const Tbl = {
           case 'row':
             if (arg === 'comm') t = { x: CX + (i - 2) * 100, y: CY, r: 0, s: 0.95, z: 400 + i };
             else if (arg === 'dealer') t = { x: CX + mid * 64, y: CY, r: 0, s: 0.95, z: 400 + i };
-            else t = { x: PP[0] + 156 + i * 76, y: PP[1], r: jit(c, 5, 'r'), s: 0.95, z: 600 + i };
+            else t = { x: PP[0] + 156 + i * Math.min(76, 560 / Math.max(1, n - 1)), y: PP[1], r: jit(c, 5, 'r'), s: 0.95, z: 600 + i };
             break;
           case 'm': { const m = mpos[zn]; t = { x: m.x + i * m.strip, y: m.y, r: 0, s: m.s, z: 200 + i }; break; }
           case 'b': t = { x: CX + (SV.indexOf(c[0]) - 6) * 78, y: CY + ('SHCD'.indexOf(arg) - 1.5) * 112, r: 0, s: 0.8, z: 200 }; break;
@@ -3210,12 +3270,18 @@ const Host = {
     document.body.append(h('#fit', h('#stage'), h('#modal'), h('#toast')));
     const fit = () => { $('#fit').style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1600, innerHeight / 900)})`; };
     addEventListener('resize', fit); fit();
-    this.ps = Store.get('roster', []).filter(p => p && p.id && p.dev);
+    this.ps = Store.get('roster', []).filter(p => p && p.id); this.park(this.ps.filter(p => !p.dev));
     const nb = +(/[?&]bots=(\d)/.exec(location.search) || [])[1] || 0; for (let i = 0; i < nb; i++) this.addBot(true);
     if (Net.hosted() || Net.lp) this.room(false);
     this.lobby();
     if (Math.min(screen.width, screen.height) < 600 && !/[?&](host|lp)\b/.test(location.search)) this.joinCard();
     addEventListener('beforeunload', e => { if (this.game && !this.game.over && !Net.lp) { e.preventDefault(); e.returnValue = ''; } });
+  },
+  /* A player who leaves keeps their name, chips and wins. In a game the computer plays on for them. Outside a game the seat waits in this list. */
+  park(list) {
+    const q = this.ps.filter(p => list.includes(p)); if (!q.length) return;
+    this.ps = this.ps.filter(p => !list.includes(p)); const old = Store.get('away', []).filter(x => !q.some(p => p.id === x.id));
+    Store.set('away', q.map(p => ({ id: p.id, name: p.name, e: p.e })).concat(old).slice(0, 12)); this.save();
   },
   save() { Store.set('roster', this.ps.filter(p => !p.bot).map(p => ({ id: p.id, name: p.name, e: p.e, dev: p.dev }))); },
   playing() { return this.ps.filter(p => !p.out && (p.bot || this.pres[p.dev])); },
@@ -3228,7 +3294,7 @@ const Host = {
     if (isNew && old) Net.open(old.code).set('', null);
     this.code = isNew ? Array.from({ length: 5 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('') : old.code;
     Store.set('room', { code: this.code, t: Date.now() });
-    if (isNew) { this.ps = this.ps.filter(p => p.bot); this.save(); }
+    if (isNew) { this.ps = this.ps.filter(p => p.bot); Store.set('away', []); this.save(); }
     const net = this.net = Net.open(this.code); this.jt = null; this.jq = null; this.presSeen = false; this.vl = {}; this.pres = {};
     if (isNew) net.set('', null); else ['view', 'in'].forEach(k => net.set(k, null));
     this.offs = [
@@ -3246,7 +3312,7 @@ const Host = {
     clearTimeout(this.pt);
     this.pt = setTimeout(() => {
       if (!this.net) return; const G = this.game;
-      this.net.set('pub', { t: Date.now(), st: G ? 'game' : 'lobby', g: G ? G.id : null, n: G ? G.nonce : null, full: this.ps.length >= 8 ? 1 : 0,
+      this.net.set('pub', { t: Date.now(), away: Store.get('away', []).map(p => ({ id: p.id, n: p.name, e: p.e })), st: G ? 'game' : 'lobby', g: G ? G.id : null, n: G ? G.nonce : null, full: this.ps.length >= 8 ? 1 : 0,
         roster: this.ps.map(p => ({ id: p.id, n: p.name, e: p.e, d: p.dev || '', o: p.out ? 1 : 0 })) });
     }, 60);
   },
@@ -3257,7 +3323,16 @@ const Host = {
     Object.keys(all).forEach(dev => {
       const j = all[dev]; if (!j || this.jt[dev] === j.t) return; this.jt[dev] = j.t;
       let p = this.ps.find(x => x.dev === dev);
-      if (j.leave) { if (p && !first) { if (this.game && this.game.eng.ids.includes(p.id)) p.auto = true; else this.ps = this.ps.filter(x => x !== p); ch = true; } return; }
+      const leave = q => { if (this.game && !this.game.over && this.game.eng.ids.includes(q.id)) { q.auto = true; q.dev = null; } else this.park([q]); };
+      if (j.leave) { if (p && !first) { leave(p); ch = true; } return; }
+      /* Back to an old seat: by a tap on its name, or by typing the same name while that seat has no phone. take moves the seat from a phone that is still connected. */
+      const same = String(j.n || '').replace(/\s+/g, ' ').trim().toLowerCase(), away = Store.get('away', []), open = x => !x.bot && x.dev !== dev && !this.pres[x.dev];
+      if (!(first && !this.pres[dev]) && (j.pid || (!p && same))) {
+        let q = this.ps.find(x => !x.bot && (j.pid ? x.id === j.pid && ((j.take && !first) || x.dev === dev || open(x)) : open(x) && x.name.toLowerCase() === same));
+        if (!q && this.ps.length < 8) { const a = away.find(x => (j.pid ? x.id === j.pid : x.name.toLowerCase() === same)); if (a) { q = { id: a.id, name: a.name, e: a.e }; this.ps.push(q); Store.set('away', away.filter(x => x !== a)); } }
+        if (q) { if (p && p !== q) leave(p); q.dev = dev; q.auto = false; this.vl[q.id] = null; ch = true; if (this.game) this.dirty(); return; }
+        if (j.pid) return;
+      }
       const nm = String(j.n || '').replace(/\s+/g, ' ').trim().slice(0, 12); if (!nm) return;
       if (!p) { if ((first && !this.pres[dev]) || this.ps.length >= 8) return; p = { id: 'p' + Math.random().toString(36).slice(2, 7), dev }; this.ps.push(p); }
       p.name = nm; p.auto = false;
@@ -3392,6 +3467,7 @@ const Host = {
       row(bi('Card movement', 'Kaartbeweging'), seg([['full', bi('Full', 'Vol')], ['quick', bi('Quick', 'Vinnig')], ['off', bi('Off', 'Af')]], Cfg.anim, v => saveCfg({ anim: v }))),
       row(bi('Suit colours', 'Kaartkleure'), seg([['classic', bi('Red and black', 'Rooi en swart')], ['four', bi('Four colours', 'Vier kleure')]], Cfg.deck, v => saveCfg({ deck: v }))),
       row(bi('Sound', 'Klank'), seg([[true, bi('On', 'Aan')], [false, bi('Off', 'Af')]], Cfg.snd, v => { saveCfg({ snd: v }); if (v) Sfx.play('card'); })),
+      row(bi('Next round starts', 'Volgende ronde begin'), seg([['tap', bi('When someone taps Next', 'Wanneer iemand Volgende tik')], ['auto', bi('By itself', 'Vanself')]], Cfg.adv, v => saveCfg({ adv: v }))),
       row(bi('Suspense', 'Spanning'), seg([[true, bi('On', 'Aan')], [false, bi('Off', 'Af')]], Cfg.susp, v => { saveCfg({ susp: v }); if (v) Sfx.play('heart', 0.7); else Tens.set(0); })),
       this.game ? null : row(bi('Chips and wins', 'Skyfies en oorwinnings'), h('button.ib', { type: 'button', onclick: () => { Bank.reset(); Store.set('wins', {}); toast(bi('Chips and wins are back to the start.', 'Skyfies en oorwinnings is terug by die begin.')); this.mark(); } }, T(bi('Start the evening again', 'Begin die aand oor')))),
       this.game ? null : row(bi('Room code', 'Kamerkode'), h('button.ib', { type: 'button', onclick: () => { this.room(true); modal(null); this.lobby(); } }, T(bi('Make a new code', 'Maak ’n nuwe kode')))),
@@ -3413,6 +3489,7 @@ const Host = {
     const g = GAMES[id], ps = this.playing().slice(0, g.max);
     if (ps.length < g.min) return;
     if (this.game) this.game.eng.abort();
+    this.park(this.ps.filter(p => !p.bot && !p.dev));
     Store.set('opt_' + id, opt); Sfx.wake(); modal(null);
     const nonce = Math.random().toString(36).slice(2, 8);
     this.net && this.net.set('in', null);
@@ -3434,10 +3511,10 @@ const Host = {
   /* A score table between rounds, or just a Next button beside the cards. Both stay until somebody presses Next. */
   board(b) {
     return new Promise(res => {
-      const ov = b.next ? h('button.btn.pri.nextb', { type: 'button', onclick: () => done() }, T(bi('Next', 'Volgende'))) : h('.ovl'), done = () => { if (!res) return; const r = res; res = null; this.onNext = null; ov.remove(); r(); };
-      this.onNext = done; if (this.fast) setTimeout(done, 150);
+      const ov = b.next ? h('button.btn.pri.nextb', { type: 'button', onclick: () => done() }, T(bi('Next', 'Volgende'))) : h('.ovl'), done = () => { if (!res) return; const r = res; res = null; this.onNext = null; if (ov._bk) ov._bk.remove(); ov.remove(); r(); };
+      this.onNext = done; if (this.fast) setTimeout(done, 150); else if (Cfg.adv === 'auto') setTimeout(done, b.next ? 7000 : 12000);
       if (b.next) { $('#stage').append(ov); return; }
-      ov.append(h('.sheet.score', h('h2', T(b.title)), this.rows(b.rows, b.unit, this.game && this.game.eng), h('.sh-go', h('button.btn.pri', { type: 'button', onclick: done }, T(bi('Next round', 'Volgende ronde'))))));
+      ov.append(h('.sheet.score', h('h2', T(b.title)), this.rows(b.rows, b.unit, this.game && this.game.eng), h('.sh-go', h('button.btn.ghost', { type: 'button', onclick: () => { ov.style.display = 'none'; const bk = h('button.btn.pri.nextb', { type: 'button', onclick: () => done() }, T(bi('Next round', 'Volgende ronde'))); ov._bk = bk; $('#stage').append(bk); } }, T(bi('See the table', 'Wys die tafel'))), h('button.btn.pri', { type: 'button', onclick: done }, T(bi('Next round', 'Volgende ronde'))))));
       $('#stage').append(ov);
     });
   },
@@ -3457,7 +3534,7 @@ const Host = {
   },
   toLobby() {
     const G = this.game; if (G) G.eng.abort();
-    Tens.set(0); this.game = null; this.ps.forEach(p => { p.auto = false; });
+    Tens.set(0); this.game = null; this.ps.forEach(p => { p.auto = false; }); this.park(this.ps.filter(p => !p.bot && !p.dev));
     this.pushViews(); this.pub(); modal(null); this.lobby();
   },
   askEnd() {
@@ -3528,7 +3605,7 @@ const Hand = {
     if (this.kept && !o.hold && o.i !== this.keptI) { this.sel = []; this.kept = false; }
     for (const [c, el] of this.map) if (!ids.includes(c)) { this.map.delete(c); this.out(el, false); }
     let k = 0;
-    ids.forEach(c => { if (!this.map.has(c)) { const el = h('.hc', { innerHTML: faceSvg(c) }); el.dataset.c = c; el._new = ++k; this.map.set(c, el); this.el.append(el); } });
+    ids.forEach(c => { if (!this.map.has(c)) { const el = h('.hc', { innerHTML: faceSvg(c, false, !!Cfg.size) }); el.dataset.c = c; el._new = ++k; this.map.set(c, el); this.el.append(el); } });
     this.ids = ids;
     this.sel = this.sel.filter(c => ids.includes(c) && (this.mode === 'none' || this.ok.has(c)));
     if (this.mode === 'one' && this.sel.length > 1) this.sel = this.sel.slice(0, 1);
@@ -3537,29 +3614,30 @@ const Hand = {
   },
   layout() {
     const el = this.el, W = el.clientWidth, H = el.clientHeight, n = this.ids.length; if (!n || !W || !H) return;
-    const land = W > H * 1.5, cap = Math.min(land ? 150 : 164, W * 0.42);
+    const big = !!Cfg.size, ST = big ? 0.57 : 0.27, RW = big ? 0.67 : 0.42, UP = big ? 0.14 : 0.36;   // larger sizes: more of each card shows, in more rows
+    const land = W > H * 1.5, cap = Math.min(big ? 200 : land ? 150 : 164, W * (big ? 0.48 : 0.42));
     /* One row while the cards stay a good size. Another row when that makes the cards clearly bigger. */
     const fit = R => {
-      const k = Math.ceil(n / R), spread = R === 1 && k > 1 && !this.stat ? Math.min(16, k * 2.2) : 0, sn = Math.sin(spread / 2 * Math.PI / 180);
-      return { R, k, spread, sn, cw: Math.min(cap, (W - 12) / (1 + 0.27 * (k - 1) + 2.8 * sn), (H - 14) / (1.4 * (1.4 + 0.42 * (R - 1)) + 0.5 * sn + (spread ? 0.06 : 0))) };
+      const k = Math.ceil(n / R), spread = R === 1 && k > 1 && !this.stat && !big ? Math.min(16, k * 2.2) : 0, sn = Math.sin(spread / 2 * Math.PI / 180);
+      return { R, k, spread, sn, cw: Math.min(cap, (W - 12) / (1 + ST * (k - 1) + 2.8 * sn), (H - 14) / (1.4 * (1 + (big ? UP : 0.4) + RW * (R - 1)) + 0.5 * sn + (spread ? 0.06 : 0))) };
     };
     let best = null;
-    for (let R = 1; R <= 4; R++) { const f = fit(R); if (!best || f.cw > best.cw * 1.18) best = f; }
-    const { R, k, cw, spread, sn } = best, ch = cw * 1.4, step = ch * 0.42, pad = 6 + ch * sn, drop = spread * 0.5 + cw / 2 * sn;
-    const y0 = Math.max(ch * 0.4, H - (ch + (R - 1) * step) - 12 - drop);
+    for (let R = 1; R <= (big ? 6 : 4); R++) { const f = fit(R); if (!best || f.cw > best.cw * (big ? 1.04 : 1.18)) best = f; }
+    const { R, k, cw, spread, sn } = best, ch = cw * 1.4, step = ch * RW, pad = 6 + ch * sn, drop = spread * 0.5 + cw / 2 * sn;
+    const y0 = Math.max(ch * (big ? UP : 0.4), H - (ch + (R - 1) * step) - 12 - drop);
     this.ch = ch; el.style.setProperty('--cw', cw.toFixed(1) + 'px');
     for (let r = 0; r < R; r++) {
-      const row = this.ids.slice(r * k, (r + 1) * k), m = row.length, strip = m > 1 ? Math.min(this.stat ? cw * 1.05 : cw * 0.6, (W - 2 * pad - cw) / (m - 1)) : 0, x0 = (W - (cw + (m - 1) * strip)) / 2;
+      const row = this.ids.slice(r * k, (r + 1) * k), m = row.length, strip = m > 1 ? Math.min(this.stat || big ? cw * 1.05 : cw * 0.6, (W - 2 * pad - cw) / (m - 1)) : 0, x0 = (W - (cw + (m - 1) * strip)) / 2;
       row.forEach((c, i) => {
         const e = this.map.get(c), u = m > 1 ? (i - (m - 1) / 2) / ((m - 1) / 2) : 0, a = u * spread / 2;
         /* A lifted card rises in its own place in the fan, so it never covers the corner of another card. */
-        const lift = this.sel.includes(c), pk = this.pk === c, up = lift ? (r === 0 ? 0.36 : 0.1) : pk ? (r === 0 ? 0.2 : 0.07) : 0;
+        const lift = this.sel.includes(c), pk = this.pk === c, up = lift ? (r === 0 ? UP : big ? 0.07 : 0.1) : pk ? (r === 0 ? 0.2 : 0.07) : 0;
         const p = { x: x0 + i * strip, y: y0 + r * step + u * u * spread * 0.5 - up * ch, a: lift || pk ? a * 0.5 : a, s: 1 };
         e._p = p; e.style.zIndex = r * 100 + i;
         const c2 = e.classList;
         c2.toggle('full', (i === m - 1 && r === R - 1) || lift || pk || strip >= cw); c2.toggle('lift', lift);
         c2.toggle('dim', this.mode !== 'none' && !this.ok.has(c)); c2.remove('drag');
-        if (lift) bow(e); else unbow(e);
+        if (lift && !big) bow(e); else unbow(e);
         const t = `translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,0) rotate(${p.a.toFixed(2)}deg) scale(${p.s})`;
         if (e._new) {
           const d = e._new; e._new = 0;
@@ -3660,7 +3738,7 @@ const Phone = {
     if (!Net.can() || !(Net.hosted() || Net.lp)) { this.root.append(h('.pcenter', h('h1', T(bi('The Card Table', 'Die Kaarttafel'))), h('p', T(bi('This page has no link to a big screen.', 'Hierdie bladsy het geen skakel na ’n groot skerm nie.'))))); return; }
     const net = this.net = Net.open(this.code);
     net.state(on => { this.online = on; if (on) this.here(); this.paintNet(); });
-    net.watch('pres', v => { this.pres = v || {}; if (this.online && !this.pres[this.dev]) setTimeout(() => { if (this.online && !this.pres[this.dev]) this.here(); }, 300); });
+    net.watch('pres', v => { this.pres = v || {}; if (this.scr === 'join') this.seats(); if (this.online && !this.pres[this.dev]) setTimeout(() => { if (this.online && !this.pres[this.dev]) this.here(); }, 300); });
     net.watch('hp', v => { this.hostOn = !!v; clearTimeout(this.hpT); this.hpT = setTimeout(() => this.paintNet(), v ? 0 : 3500); });
     net.watch('pub', v => { this.pub = v; this.route(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { this.here(); setTimeout(() => this.here(), 2500); } });
@@ -3697,7 +3775,7 @@ const Phone = {
   paint() {
     const v = this.view;
     if (!this.pub) return this.screen('wait', () => h('.pcenter', h('h1', T(bi('The Card Table', 'Die Kaarttafel'))), h('p', T(bi('Looking for the big screen with this code.', 'Soek die groot skerm met hierdie kode.'))), h('p.code', this.code), h('p.psmall', T(bi('If the code on the big screen is different, scan its square again.', 'As die kode op die groot skerm anders is, skandeer sy blokkie weer.')))));
-    if (!this.me) return this.screen('join', () => this.joinForm(false));
+    if (!this.me) { this.screen('join', () => this.joinForm(false)); return this.seats(); }
     const others = (this.pub.roster || []).filter(x => x.id !== this.me.id);
     if (!v) return this.screen('lobby:' + this.me.n + this.me.e + Cfg.lang + others.map(x => x.n + x.e).join(), () => [this.top(), h('.pcenter', h('span.av.xl', this.me.e), h('h1', this.me.n), h('p', T(bi('You are at the table. The game starts on the big screen.', 'Jy is by die tafel. Die spel begin op die groot skerm.'))),
       others.length ? h('.pmates', others.map(x => h('span.pmate', h('span.av', x.e), x.n))) : null,
@@ -3732,10 +3810,29 @@ const Phone = {
     inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); });
     return h('.pjoin', h('h1', T(bi('The Card Table', 'Die Kaarttafel'))), h('p.code', this.code),
       seg([['en', 'English'], ['af', 'Afrikaans']], Cfg.lang, v => { saveCfg({ lang: v }); Store.set('me', { n: inp.value, e }); this.scr = ''; edit ? this.screen('edit', () => this.joinForm(true)) : this.paint(); }),
-      inp, grid, msg,
+      this.sizeSeg(() => { Store.set('me', { n: inp.value, e }); this.scr = ''; edit ? this.screen('edit', () => this.joinForm(true)) : this.paint(); }),
+      edit ? null : h('.pback2'), inp, grid, msg,
       h('button.pb.pri.wide', { type: 'button', onclick: go }, T(edit ? bi('Save', 'Stoor') : bi('Sit down', 'Sit aan'))),
       edit ? h('button.pb.ghost.wide', { type: 'button', onclick: () => { this.scr = ''; this.paint(); } }, T(bi('Back', 'Terug'))) : null);
   },
+  /* Seats to come back to: players who left, and seats that lost their phone. A seat whose phone is still connected takes a second tap. */
+  seats() {
+    const el = $('.pback2'); if (!el || !this.pub) return;
+    const L = (this.pub.roster || []).filter(x => x.d || !/^b/.test(x.id)).concat(this.pub.away || []), j = JSON.stringify([L, L.map(x => !!this.pres[x.d]), Cfg.lang]); if (j === el._j) return; el._j = j; el.textContent = '';
+    if (!L.length) return;
+    /* Names that are in use sit behind a link, so that a new player sees only seats that are free. */
+    const inUse = L.filter(x => this.pres[x.d]), list = el._all ? L : L.filter(x => !this.pres[x.d]), link = inUse.length && !el._all ? h('button.plink', { type: 'button', onclick: () => { el._all = 1; el._j = ''; this.seats(); } }, T(bi('My name is on another phone', 'My naam is op ’n ander foon'))) : null;
+    if (!list.length) return el.append(link);
+    el.append(h('.pb2-t', T(bi('Played before? Tap your name.', 'Al gespeel? Tik jou naam.'))), h('.pb2-l', list.map(x => h('button.pb2' + (this.pres[x.d] ? '.busy' : ''), { type: 'button', onclick: e => {
+      const b = e.currentTarget, busy = !!this.pres[x.d];
+      if (busy && !b._sure) { b._sure = 1; b.append(h('small', T(bi('On another phone. Tap again to move it here.', 'Op ’n ander foon. Tik weer om dit hierheen te skuif.')))); setTimeout(() => { if (b.isConnected) { el._j = ''; this.seats(); } }, 5000); return; }
+      Store.set('me', { n: x.n, e: x.e }); this.full(typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
+      let tries = 0; clearTimeout(this.claimT);
+      const send = () => { if (tries++ > 4) return; this.net.set('join/' + this.dev, { t: Date.now(), pid: x.id, take: busy ? 1 : 0 }); this.claimT = setTimeout(() => { if (!this.me) send(); }, 2500); }; send(); b.classList.add('on');
+    } }, h('span.av', x.e), h('span.nm', x.n)))), link || '', h('.pb2-t', T(bi('New player', 'Nuwe speler'))));
+  },
+  /* One size for all text and cards on this phone. The letters show what each choice does. */
+  sizeSeg(done) { const s = seg([[0, 'A'], [1, 'A'], [2, 'A']], Cfg.size, v => { saveCfg({ size: v }); done(); }); s.classList.add('sizes'); s.setAttribute('aria-label', tx(bi('Text and card size', 'Teks- en kaartgrootte'))); return s; },
   overScreen(v) {
     const o = v.over, g = GAMES[v.g];
     if (o.win) { buzz([60, 60, 60, 60, 220]); if (Cfg.anim !== 'off') party(document.body, innerWidth, innerHeight, 6000, { n: 90, s: 0.8 }); }
@@ -3791,8 +3888,8 @@ const Phone = {
   /* On a small phone a tall question or hint can squeeze the middle. The link goes first, then the number pills, then the small table summary. */
   fit() {
     const el = this.E && this.E.mid; if (!el) return;
-    el.classList.remove('tight1', 'tight2', 'tight3');
-    for (const c of ['tight1', 'tight2', 'tight3']) { if (el.scrollHeight <= el.clientHeight + 2) break; el.classList.add(c); }
+    el.classList.remove('tight1', 'tight2', 'tight3', 'tight4', 'tight5');
+    for (const c of ['tight1', 'tight2', 'tight3', 'tight4', 'tight5']) { if (el.scrollHeight <= el.clientHeight + 2) break; el.classList.add(c); }
   },
   mid(v) {
     const key = JSON.stringify([v.ask, v.big, v.grid, v.backs, v.mini, v.stats, v.help, v.act, Cfg.help, v.turn, v.peek, Cfg.open]);
@@ -3848,7 +3945,8 @@ const Phone = {
   buttons(v) {
     if (!v || !this.E) return;
     const el = this.E.act, sel = Hand.sel, g = GAMES[v.g], wait = this.sent && this.sent.i === v.i && Date.now() - this.sent.at < 1500;
-    const by = this.sortBy(g), key = JSON.stringify([v.btns, v.next, v.turn, sel, wait, v.i, Hand.ids.length > 3 && !Hand.stat, by, !!v.ask]);
+    /* The number of the input is left out on purpose. It changes when another player acts, and a rebuild at that moment would swallow a tap. */
+    const by = this.sortBy(g), key = JSON.stringify([v.btns, v.next, v.turn, sel, wait, Hand.ids.length > 3 && !Hand.stat, by, !!v.ask]);
     if (key === this.btnJ) return; this.btnJ = key;
     el.textContent = '';
     if (v.next) el.append(h('button.pb.pri', { type: 'button', 'data-b': 'next', onclick: e => { e.currentTarget.disabled = true; this.send({ k: 'next', n: v.next }); } }, T(bi('Next', 'Volgende'))));
@@ -3929,6 +4027,7 @@ const Phone = {
     const row = (t, el) => h('.popt', h('span', T(t)), el), re = () => { this.scr = ''; this.midJ = this.btnJ = this.sayJ = this.noteJ = ''; modal(null); this.paint(); };
     modal(h('.psheet', h('h3', T(bi('This phone', 'Hierdie foon'))),
       row(bi('Language', 'Taal'), seg([['en', 'English'], ['af', 'Afrikaans']], Cfg.lang, v => { saveCfg({ lang: v }); re(); this.menu(); })),
+      row(bi('Text and card size', 'Teks- en kaartgrootte'), this.sizeSeg(() => { re(); this.menu(); })),
       row(bi('Card movement', 'Kaartbeweging'), seg([['full', bi('Full', 'Vol')], ['quick', bi('Quick', 'Vinnig')], ['off', bi('Off', 'Af')]], Cfg.anim, v => saveCfg({ anim: v }))),
       row(bi('Suit colours', 'Kaartkleure'), seg([['classic', bi('Red and black', 'Rooi en swart')], ['four', bi('Four colours', 'Vier kleure')]], Cfg.deck, v => saveCfg({ deck: v }))),
       row(bi('Hints for beginners', 'Wenke vir beginners'), seg([[true, bi('On', 'Aan')], [false, bi('Off', 'Af')]], Cfg.help, v => { saveCfg({ help: v }); this.midJ = ''; if (this.view && this.E && this.scr.startsWith('game')) this.mid(this.view); })),
