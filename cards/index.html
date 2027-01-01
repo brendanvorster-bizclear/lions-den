@@ -1382,7 +1382,7 @@ firebase/app/dist/esm/index.esm.js:
       ctx.say(bi('Tap Snap when two cards match', 'Tik Snap wanneer twee kaarte bymekaar pas'));
       ctx.all({ big: { id: 'snap', t: bi('Snap!', 'Snap!'), dis: true } }); ctx.newDeck(o.len || 1); await ctx.hold(2500);
       let a1 = null, a2 = null;
-      ctx.mini = () => { const pl = ctx.z('pile'); return { row: pl.filter(c => ctx.up[c]).slice(o.sand ? -3 : -2), note: F('{n} in the pile', '{n} in die stapel', { n: pl.length }) }; };
+      /* The phones show no cards in Snap. A phone is faster than the big screen's animation, so a card there would give its player a head start. */
       ctx.stats = p => [{ t: bi('Your cards', 'Jou kaarte'), v: won[p] }];
       const view = p => ({ big: { id: 'snap', t: bi('Snap!', 'Snap!'), dis: locked.has(p), sub: locked.has(p) ? bi('Locked until the next pile', 'Gesluit tot die volgende stapel') : null } });
       while (ctx.count('deck')) {
