@@ -1113,7 +1113,8 @@ firebase/app/dist/esm/index.esm.js:
       if (this.dead) return Promise.reject(QUIT);
       return new Promise((res, rej) => {
         const pd = this.pend = Object.assign({}, spec, { who: spec.who.slice(), res, rej, n: ++this.seq });
-        if (spec.turn !== false) this.tn = pd.who.slice();
+        /* main: the player whose turn it is, when others may act on the side, such as buying a card in Rummy. */
+        if (spec.turn !== false) this.tn = pd.main ? [pd.main] : pd.who.slice();
         if (spec.ms) { pd.te = this.clock.now() + spec.ms; pd.cancel = this.clock.after(spec.ms, () => { if (this.pend === pd) { this.pend = null; this.lastRes = this.seq; this.touch(); res({ late: true }); } }); }
         this.touch();
       });
@@ -1143,8 +1144,8 @@ firebase/app/dist/esm/index.esm.js:
       const tn = this.tension(); if (tn) v.tens = tn; if (this.L.next) v.next = this.L.next;
       if (pd) {
         v.i = pd.n; const x = pd.view ? pd.view(p) : null; if (x) Object.assign(v, x);
-        if (pd.who.includes(p)) { v.turn = 1; if (pd.turn === false) v.quiet = 1; }
-        else if (pd.who.length === 1 && !v.say && pd.turn !== false) v.say = pd.wait || F('{n} to play', '{n} speel', { n: this.name(pd.who[0]) });
+        if (pd.who.includes(p)) { v.turn = 1; if (pd.turn === false || (pd.main && pd.main !== p)) v.quiet = 1; }
+        else if ((pd.main || pd.who.length === 1) && !v.say && pd.turn !== false) v.say = pd.wait || F('{n} to play', '{n} speel', { n: this.name(pd.main || pd.who[0]) });
         if (pd.te && pd.clock !== false) { v.te = pd.te; v.ms = pd.ms; }
       }
       return v;
@@ -1632,10 +1633,12 @@ firebase/app/dist/esm/index.esm.js:
       bi('Lay down a set, which is three or more cards of one rank, or a run, which is three or more cards of one suit in order. The ace is low or high.', 'Lê ’n stel neer, wat drie of meer kaarte van een rang is, of ’n reeks, wat drie of meer kaarte van een kleur in volgorde is. Die aas is laag of hoog.'),
       bi('You can add cards to any group on the table. End your turn with one discard. It cannot be the card you just took.', 'Jy kan kaarte by enige groep op die tafel voeg. Eindig jou beurt deur een kaart weg te gooi. Dit mag nie die kaart wees wat jy pas gevat het nie.'),
       bi('The round ends when a player has no cards. Cards left in your hand count against you. A face card counts 10 and an ace counts 1. The lowest total wins.', 'Die ronde eindig wanneer ’n speler geen kaarte het nie. Kaarte wat in jou hand oorbly, tel teen jou. ’n Prentkaart tel 10 en ’n aas tel 1. Die laagste totaal wen.'),
-      bi('House rule, move cards on the table: on your turn you can split groups and build new ones, if you also play a card from your hand. Every group must be a set or a run when you are done.', 'Huisreël, skuif kaarte op die tafel: op jou beurt kan jy groepe opbreek en nuwes bou, as jy ook ’n kaart uit jou hand speel. Elke groep moet ’n stel of ’n reeks wees wanneer jy klaar is.')
+      bi('House rule, move cards on the table: on your turn you can split groups and build new ones, if you also play a card from your hand. Every group must be a set or a run when you are done.', 'Huisreël, skuif kaarte op die tafel: op jou beurt kan jy groepe opbreek en nuwes bou, as jy ook ’n kaart uit jou hand speel. Elke groep moet ’n stel of ’n reeks wees wanneer jy klaar is.'),
+      bi('House rule, buying: when it is not your turn, you can buy the last discard, up to three times a round. You also draw the penalty cards. The player whose turn it is chooses first. You cannot buy your own discard.', 'Huisreël, koop: wanneer dit nie jou beurt is nie, kan jy die laaste weggooikaart koop, tot drie keer in ’n ronde. Jy trek ook die strafkaarte. Die speler wie se beurt dit is, kies eerste. Jy kan nie jou eie kaart terugkoop nie.')
     ],
     opts: [rounds(1), { id: 'hand', t: bi('Cards each', 'Kaarte elk'), c: [[7, '7'], [10, '10']], d: 7 },
-      { id: 'move', t: bi('Move cards on the table', 'Skuif kaarte op die tafel'), c: [[false, bi('Off', 'Af')], [true, bi('On', 'Aan')]], d: false }],
+      { id: 'move', t: bi('Move cards on the table', 'Skuif kaarte op die tafel'), c: [[false, bi('Off', 'Af')], [true, bi('On', 'Aan')]], d: false },
+      { id: 'buy', t: bi('Buy the discard out of turn', 'Koop buite jou beurt'), c: [[0, bi('Off', 'Af')], [1, bi('+1 card', '+1 kaart')], [2, bi('+2 cards', '+2 kaarte')]], d: 0 }],
     /* The phone uses this to light up a button only when the lifted cards fit it. */
     can(view, sel, btn) { return btn === 'meld' ? isMeld(sel) : btn === 'disc' ? sel.length === 1 : sel.length >= 1; },
     async run(ctx) {
@@ -1651,6 +1654,19 @@ firebase/app/dist/esm/index.esm.js:
         await ctx.move(ctx.top('deck'), 'pile', { up: true }); ctx.tens = lastOne(ctx, 0.5);
         ctx.mini = () => ({ row: [ctx.top('pile') || { e: 1 }, { b: 1, n: ctx.count('deck') }], note: melds.length ? F('{n} on the table', '{n} op die tafel', { n: root.CE.cnt(melds.length, 'group') }) : null });
         let cur = P[(r - 1) % P.length], out = null, dead = false, laid = 0, mark = -1;
+        /* Buying. disc is the last discard and who threw it out. A player can ask while the turn player still chooses, or buy until that turn ends. */
+        const buys = {}, mind = {}; let disc = { c: ctx.top('pile'), by: null }, first = 1;
+        /* The penalty must be paid in full, so nobody can buy when too few cards are left. first keeps one card for the turn player's own draw. */
+        const canBuy = p => !!o.buy && ctx.count('deck') + Math.max(0, ctx.count('pile') - 2) >= o.buy + first && p !== cur && disc && ctx.top('pile') === disc.c && disc.by !== p && (buys[p] || 0) < 3;
+        const buyers = () => P.filter(canBuy);
+        const buyBtn = (p, asked) => ({ sel: 'none', say: F('{n} to play', '{n} speel', { n: nm(cur) }), btns: [{ id: 'buy', t: asked ? F('You asked for the {c}', 'Jy het vir die {c} gevra', { c: face(disc.c) }) : F('Buy the {c}, plus {n}', 'Koop die {c}, plus {n}', { c: face(disc.c), n: root.CE.cnt(o.buy, 'card') }), k: 'ghost', dis: !!asked }] });
+        /* A computer player buys a card that fits its hand, about half the time. */
+        const botBuy = p => { const c = disc.c, k = p + c; if (mind[k] == null) { const h_ = ctx.hand(p); mind[k] = h_.some((a, i) => h_.some((b, j) => j > i && isMeld([a, b, c]))) && ctx.rnd() < 0.5; } return mind[k] ? { k: 'btn', id: 'buy' } : null; };
+        const buy = async p => {
+          const c = disc.c; disc = null; buys[p] = (buys[p] || 0) + 1;
+          ctx.put(c, 'hand:' + p, { up: false }); ctx.fx('deal'); ctx.say(F('{p} buys the {c} and draws {n}', '{p} koop die {c} en trek {n}', { p: nm(p), c: face(c), n: root.CE.cnt(o.buy, 'card') }), { p });
+          await ctx.draw(p, o.buy); ctx.nudge(p, buys[p] < 3 ? F('You bought the {c}. You can buy {n} more this round.', 'Jy het die {c} gekoop. Jy kan nog {n} keer koop in hierdie ronde.', { c: face(c), n: 3 - buys[p] }) : F('You bought the {c}. That was your last one this round.', 'Jy het die {c} gekoop. Dit was jou laaste een in hierdie ronde.', { c: face(c) }));
+        };
         const fits = c => melds.filter(x => isMeld(ctx.z(x.z).concat(c)));
         while (!out && !dead) {
           const hand = ctx.hand(cur);
@@ -1658,24 +1674,29 @@ firebase/app/dist/esm/index.esm.js:
           if (P.every(p => ctx.hand(p).length < 2) && ![].concat(ctx.z('deck'), ctx.z('pile'), ...P.map(p => ctx.hand(p))).some(c => fits(c).length)) { dead = true; break; }
           if (!ctx.count('deck')) { if (laid === mark) { dead = true; break; } mark = laid; ctx.refill(); }
           const topc = ctx.top('pile');
-          const r1 = await ctx.input({
-            who: [cur],
-            view: p => (p === cur ? { sel: 'none', btns: [{ id: 'deck', t: bi('Draw from the deck', 'Trek van die pak'), k: 'pri', dis: !ctx.count('deck') }, topc ? { id: 'pile', t: F('Take the {c}', 'Vat die {c}', { c: face(topc) }), k: 'ghost' } : null].filter(Boolean) } : null),
-            on: (p, a) => (a.k === 'btn' && ((a.id === 'deck' && ctx.count('deck')) || (a.id === 'pile' && ctx.top('pile'))) ? a.id : undefined),
-            auto: () => { const t = ctx.top('pile'); return { k: 'btn', id: t && (!ctx.count('deck') || fits(t).length || hand.some((a, i) => hand.some((b, j) => j > i && isMeld([a, b, t])))) ? 'pile' : 'deck' }; }
-          });
+          const asked = new Set(); let r1; first = 1;
+          do { r1 = await ctx.input({
+            who: [cur, ...buyers()], main: cur, loose: !!o.buy,
+            view: p => (p !== cur ? (canBuy(p) ? buyBtn(p, asked.has(p)) : null) : p === cur ? { sel: 'none', btns: [{ id: 'deck', t: bi('Draw from the deck', 'Trek van die pak'), k: 'pri', dis: !ctx.count('deck') }, topc ? { id: 'pile', t: F('Take the {c}', 'Vat die {c}', { c: face(topc) }), k: 'ghost' } : null].filter(Boolean) } : null),
+            on: (p, a) => (p !== cur ? (a.k === 'btn' && a.id === 'buy' && canBuy(p) && !asked.has(p) ? 'ask' : undefined) : a.k === 'btn' && ((a.id === 'deck' && ctx.count('deck')) || (a.id === 'pile' && ctx.top('pile'))) ? a.id : undefined),
+            auto: p => { if (p !== cur) return asked.has(p) ? null : botBuy(p); const t = ctx.top('pile'); return { k: 'btn', id: t && (!ctx.count('deck') || fits(t).length || hand.some((a, i) => hand.some((b, j) => j > i && isMeld([a, b, t])))) ? 'pile' : 'deck' }; }
+          }); if (r1.p !== cur) asked.add(r1.p); } while (r1.p !== cur);
           let took = null;
           if (r1.v === 'deck') { const got = ctx.top('deck'); ctx.put(got, 'hand:' + cur, { up: false }); ctx.fx('deal'); ctx.nudge(cur, F('You drew the {c}', 'Jy het die {c} getrek', { c: face(got) })); }
-          else { took = ctx.top('pile'); ctx.put(took, 'hand:' + cur, { up: false }); ctx.fx('deal'); ctx.say(F('{p} takes the {c}', '{p} vat die {c}', { p: nm(cur), c: face(took) }), { p: cur }); }
+          else { disc = null; took = ctx.top('pile'); ctx.put(took, 'hand:' + cur, { up: false }); ctx.fx('deal'); ctx.say(F('{p} takes the {c}', '{p} vat die {c}', { p: nm(cur), c: face(took) }), { p: cur }); }
           await ctx.t(320);
+          first = 0;
+          /* Of the players who asked, the one who sits next in turn gets the card. */
+          { const b = ctx.from(cur).find(p => asked.has(p) && canBuy(p)); if (b) await buy(b); }
           for (;;) {
             const r2 = await ctx.input({
-              who: [cur],
-              view: p => (p === cur ? {
+              who: [cur, ...buyers()], main: cur, loose: !!o.buy,
+              view: p => (p !== cur ? (canBuy(p) ? buyBtn(p) : null) : p === cur ? {
                 sel: 'multi', ok: hand.slice(), say: bi('Lift cards, then press a button. Discard one to end your turn.', 'Lig kaarte en druk dan ’n knoppie. Gooi een weg om jou beurt te eindig.'),
                 btns: [{ id: 'meld', t: bi('Lay down', 'Lê neer'), sel: [3, 13], k: 'pri' }, { id: 'add', t: bi('Add to a group', 'Voeg by ’n groep'), sel: [1, 6], k: 'ghost', dis: !melds.length }, { id: 'disc', t: bi('Discard', 'Gooi weg'), sel: [1, 1], k: 'ghost' }, o.move ? { id: 'arr', t: bi('Move table cards', 'Skuif tafelkaarte'), k: 'ghost', dis: !melds.length, arr: melds.map(x => ctx.z(x.z).slice()) } : null].filter(Boolean)
               } : null),
               on: (p, a) => {
+                if (p !== cur) return a.k === 'btn' && a.id === 'buy' && canBuy(p) ? { buy: 1 } : undefined;
                 if (a.k === 'btn' && a.id === 'arr' && o.move) {
                   /* A new layout of the table: every table card is still there, at least one hand card is added, and every group is valid. */
                   const g = a.g; if (!Array.isArray(g) || !g.length || g.some(x => !Array.isArray(x) || !isMeld(x.map(String)))) return;
@@ -1689,7 +1710,8 @@ firebase/app/dist/esm/index.esm.js:
                 if (a.id === 'add') { const fit = fits(cards); if (fit.length) return { add: cards, fit }; ctx.nudge(p, cards.length > 1 ? bi('Those cards do not fit one group together', 'Daardie kaarte pas nie saam by een groep nie') : bi('That card fits no group on the table', 'Daardie kaart pas by geen groep op die tafel nie')); return; }
                 if (a.id === 'disc') { if (cards.length !== 1) return; if (cards[0] === took && hand.length > 1) { ctx.nudge(p, bi('Discard a different card from the one you took', 'Gooi ’n ander kaart weg as die een wat jy gevat het')); return; } return { disc: cards[0] }; }
               },
-              auto: () => {
+              auto: p => {
+                if (p !== cur) return botBuy(p);
                 const m = findMeld(hand); if (m) return { k: 'btn', id: 'meld', c: m };
                 for (const c of hand) if (fits(c).length) return { k: 'btn', id: 'add', c: [c] };
                 /* Keep pairs and neighbours. Throw the dearest loose card. */
@@ -1697,6 +1719,7 @@ firebase/app/dist/esm/index.esm.js:
                 const d = hand.filter(c => c !== took).sort((a, b) => keep(a) - keep(b) || pips(b) - pips(a)); return { k: 'btn', id: 'disc', c: [d[0] || hand[0]] };
               }
             });
+            if (r2.v.buy) { await buy(r2.p); continue; }
             if (!r2.v.disc) laid++;
             if (r2.v.arr) {
               /* Each new group keeps the place of the old group it shares most cards with, so few cards have to travel. */
@@ -1723,7 +1746,7 @@ firebase/app/dist/esm/index.esm.js:
               }
               const z = m.z; ctx.put(r2.v.add, z, { up: true }); ctx.order(z, orderMeld(ctx.z(z))); ctx.fx('card');
               ctx.say(F('{p} adds {n} to a group', '{p} voeg {n} by ’n groep', { p: nm(cur), n: root.CE.cnt(r2.v.add.length, 'card') }), { p: cur }); await ctx.t(380);
-            } else { ctx.say(F('{p} discards the {c}', '{p} gooi die {c} weg', { p: nm(cur), c: face(r2.v.disc) }), { p: cur }); await ctx.move(r2.v.disc, 'pile', { up: true }); if (!hand.length) out = cur; break; }
+            } else { ctx.say(F('{p} discards the {c}', '{p} gooi die {c} weg', { p: nm(cur), c: face(r2.v.disc) }), { p: cur }); await ctx.move(r2.v.disc, 'pile', { up: true }); disc = { c: r2.v.disc, by: cur }; if (!hand.length) out = cur; break; }
             if (!hand.length) { out = cur; break; }
           }
           if (!out) cur = ctx.after(cur);
@@ -3141,14 +3164,14 @@ const Tbl = {
     const e = this.eng, ij = JSON.stringify(e.L.info) + Cfg.lang;
     if (ij !== this.infoJ) { this.infoJ = ij; this.pills.textContent = ''; (e.L.info || []).forEach(x => this.pills.append(h('span.pill', T(x)))); }
     /* The banner tells what just happened. Once that is old news and one player is thinking, it names that player. */
-    const pd = e.pend, solo = pd && pd.turn !== false && pd.who.length === 1, now = Date.now();
+    const pd = e.pend, solo = pd && pd.turn !== false && (pd.main || pd.who.length === 1), now = Date.now();
     let b = e.ban;
     if (b && b.n !== this.banSeen) { this.banSeen = b.n; this.banAt = now; }
     clearTimeout(this.banT);
     if (solo && (!b || b.n < pd.n)) {
-      const left = b ? 2200 - (now - this.banAt) : 0, pl = this.P.find(p => p.id === pd.who[0]), off = pl && this.cb.off(pl) && !this.cb.auto(pl);
-      if (left <= 0) b = off ? { x: F('The phone of {n} is not connected. Tap the seat to play for them.', 'Die foon van {n} is nie gekoppel nie. Tik die sitplek om vir hulle te speel.', { n: e.name(pd.who[0]) }), n: 'off' + pd.n, k: 'bad' }
-        : { x: pd.wait || F('{n} to play', '{n} speel', { n: e.name(pd.who[0]) }), n: 'turn' + pd.n, k: 'quiet' };
+      const left = b ? 2200 - (now - this.banAt) : 0, pl = this.P.find(p => p.id === (pd.main || pd.who[0])), off = pl && this.cb.off(pl) && !this.cb.auto(pl);
+      if (left <= 0) b = off ? { x: F('The phone of {n} is not connected. Tap the seat to play for them.', 'Die foon van {n} is nie gekoppel nie. Tik die sitplek om vir hulle te speel.', { n: e.name((pd.main || pd.who[0])) }), n: 'off' + pd.n, k: 'bad' }
+        : { x: pd.wait || F('{n} to play', '{n} speel', { n: e.name((pd.main || pd.who[0])) }), n: 'turn' + pd.n, k: 'quiet' };
       else this.banT = setTimeout(() => { if (this.eng === e && this.ban.isConnected) this.barSync(); }, left + 30);
     }
     const n = b ? b.n + Cfg.lang : 0;
