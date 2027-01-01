@@ -477,6 +477,19 @@ html.phone .hu-b{gap:1.2rem}
 .card.wide > .tbar b,.ph-card > .tbar b{font-size:1.6rem}
 html.phone .ph-card > .tbar{flex:none;width:100%}
 html.phone .hu-t{position:absolute;top:max(.5rem,env(safe-area-inset-top));right:max(.7rem,env(safe-area-inset-right));font:900 1.7rem/1 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#fff;background:rgba(255,255,255,.18);border-radius:.6rem;padding:.25rem .55rem;z-index:2}
+
+/* ---------- text size on a phone, and a name that moves to this phone ---------- */
+.seg.sz{align-self:center}.seg.sz button{line-height:1;min-width:3rem;color:var(--ink);text-shadow:none}.seg.sz button.on{color:#fff}.seg.sz button:nth-child(1){font-size:.95rem}.seg.sz button:nth-child(2){font-size:1.35rem}.seg.sz button:nth-child(3){font-size:1.8rem}
+.ph-seat.sure{opacity:1;flex-wrap:wrap}.ph-seat small{flex-basis:100%;font:700 .95rem/1.25 var(--body,inherit)}
+html.phone[data-size="1"]{font-size:clamp(18px,5.3vw,27px)}
+html.phone[data-size="2"]{font-size:clamp(21px,6.2vw,31px)}
+html.phone[data-size="2"] .opts.q4{grid-template-columns:1fr}
+html.phone[data-size="2"] .opts.q4 .opt{min-height:3.4rem;padding:.6rem .6rem .6rem 2.4rem}
+html.phone[data-size="2"] .opts.q4 .opt .k{top:50%;transform:translateY(-50%)}
+html.phone:is([data-size="1"],[data-size="2"]) .ph-link{opacity:1}
+html.phone:is([data-size="1"],[data-size="2"]) .seg button{padding:.2rem .7rem}
+@media (orientation:landscape) and (max-height:560px){html.phone[data-size="1"]{font-size:clamp(16px,5.7vh,25px)}html.phone[data-size="2"]{font-size:clamp(18px,6.5vh,28px)}html.phone[data-size="2"] .opts.q4{grid-template-columns:1fr 1fr}}
+@media (orientation:portrait) and (max-height:740px){html.phone[data-size="2"]{font-size:clamp(19px,min(6.2vw,3.15vh),31px)}html.phone[data-size="2"] .opts.q4{gap:.45rem}html.phone[data-size="2"] .opts.q4 .opt{min-height:2.9rem;padding-top:.45rem;padding-bottom:.5rem}html.phone[data-size="2"] .pk{padding:.7rem;gap:.55rem}}
 </style>
 </head>
 <body>
@@ -2540,7 +2553,8 @@ const Ph = {
       const mine = G.players.find(p => p.dev === dev), free = p => !p.dev || p.dev === dev || !Ph.pres[p.dev], lang = j.l === 'af' ? 'af' : j.l === 'en' ? 'en' : null;
       if (j.leave) { if (mine) { delete mine.dev; ch = true; } return; }
       let p = null;
-      if (j.pid != null) p = G.players.find(x => String(x.id) === String(j.pid) && free(x));
+      /* take: the player tapped twice on a name that another connected phone holds, so the name moves here. */
+      if (j.pid != null) p = G.players.find(x => String(x.id) === String(j.pid) && (j.take || free(x)));
       else if (j.n && !mine) {
         const nm = String(j.n).trim().slice(0, 14); if (!nm) return;
         p = G.players.find(x => x.name.trim().toLowerCase() === nm.toLowerCase() && free(x));
@@ -3167,6 +3181,10 @@ function phoneBoot() {
   const m = /^#([A-HJ-NP-Z]{5})(?:~(.+))?$/.exec(location.hash), code = m[1];
   document.documentElement.classList.add('phone');
   if (m[2]) try { const c = JSON.parse(atob(m[2].replace(/-/g, '+').replace(/_/g, '/'))); if (c && c.databaseURL) { window.LD_FB = c; Store.set('fbcfg', c); } } catch (e) { /* the link was cut short */ }
+  /* One size for everything on this phone, kept from one evening to the next. The letters show what each choice does. */
+  const size = n => { document.documentElement.dataset.size = n; Store.set('psize', n); };
+  size(+Store.get('psize', 0) || 0);
+  const sizeSeg = () => { const e = h('span.seg.sz', { 'aria-label': tx('Text size', 'Teksgrootte') }); add(e, [0, 1, 2].map(n => h('button' + (+Store.get('psize', 0) === n ? '.on' : ''), { onclick: ev => { $$('button', e).forEach(b => b.classList.remove('on')); ev.currentTarget.classList.add('on'); size(n); } }, 'A'))); return e; };
   let lang = Store.get('plang', (navigator.language || '').toLowerCase().startsWith('af') ? 'af' : 'en'), langAt = 0;
   const hudEl = $('#hud'), footEl = $('#strip');
   const big = (e, title, sub, more) => h('.ph-msg', e ? h('span.e.sticker', e) : null, h('.ph-h', title), sub ? h('.ph-note', sub) : null, more || null);
@@ -3311,7 +3329,7 @@ function phoneBoot() {
     const used = new Set(((pub && pub.roster) || []).filter(x => x.n && x.id !== me.id).map(x => x.e));
     const grid = h('.ph-icons');
     add(grid, AVATARS.map(a => h('button' + (a === me.e ? '.on' : used.has(a) ? '.off' : ''), { onclick: ev => { if (used.has(a)) return; $$('button', grid).forEach(b => b.classList.remove('on')); ev.currentTarget.classList.add('on'); me.e = a; setMe({ e: a }); bar(); } }, a)));
-    modal(h('.card.stitch.ph-prof', h('.ph-top', T('Your picture', 'Jou prentjie')), grid, h('.ph-top', T('Your level', 'Jou vlak')), h('.ph-pf', levelSeg(), h('button.btn', { onclick: () => { modal(null); key = ''; main(); } }, T('Done', 'Klaar')))));
+    modal(h('.card.stitch.ph-prof', h('.ph-top', T('Your picture', 'Jou prentjie')), grid, h('.ph-top', T('Your level', 'Jou vlak')), h('.ph-pf', levelSeg(), h('.ph-top', T('Text size', 'Teksgrootte')), sizeSeg(), h('button.btn', { onclick: () => { modal(null); key = ''; main(); } }, T('Done', 'Klaar')))));
   }
   function bar() {
     hudEl.textContent = '';
@@ -3340,7 +3358,12 @@ function phoneBoot() {
     if (!seats) return;
     const r = ((pub && pub.roster) || []).filter(x => x.n);
     seats.textContent = '';
-    add(seats, r.map(x => { const taken = x.d && x.d !== dev && pres[x.d]; return h('button.ph-seat' + (taken ? '.off' : ''), { onclick: () => { if (!taken) claim({ pid: x.id }); } }, h('span.av', { style: { '--c': x.c } }, x.e), h('span', x.n), taken ? h('span.sp', '📱') : null); }));
+    add(seats, r.map(x => { const taken = x.d && x.d !== dev && pres[x.d]; return h('button.ph-seat' + (taken ? '.off' : ''), { onclick: e => {
+      if (!taken) return claim({ pid: x.id });
+      /* The name is on a phone that is still connected, such as an old tab. A second tap brings it here. */
+      const b = e.currentTarget; if (b._sure) return claim({ pid: x.id, take: 1 });
+      b._sure = 1; b.classList.add('sure'); b.append(h('small', T('On another phone. Tap again to move it here.', 'Op ’n ander foon. Tik weer om dit hierheen te skuif.'))); setTimeout(fillSeats, 5000);
+    } }, h('span.av', { style: { '--c': x.c } }, x.e), h('span', x.n), taken ? h('span.sp', '📱') : null); }));
   }
   function claim(o) {
     clearTimeout(claimT); tries = 0;
@@ -3363,11 +3386,11 @@ function phoneBoot() {
       const join = () => { const s = nm.value.trim(); if (s) claim({ n: s, l: lang }); else nm.focus(); };
       nm.addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
       seats = h('.ph-list');
-      stage(h('.ph-card.felt', h('.ph-h', T('Who are you?', 'Wie is jy?')), seats,
+      stage(h('.ph-card.felt', sizeSeg(), h('.ph-h', T('Who are you?', 'Wie is jy?')), seats,
         pub.game ? h('.ph-note', T('A game is running. Tap your name to join it.', '’n Speletjie is aan die gang. Tik op jou naam om aan te sluit.')) : [h('.ph-note', T('New here? Type your name.', 'Nuut hier? Tik jou naam.')), nm, h('button.btn', { onclick: join }, T('Join', 'Sluit aan'))]));
       return fillSeats();
     }
-    if (k[0] === 'i') return stage(h('.ph-msg', h('button.ph-av.sticker', { style: { '--c': me.c }, onclick: profile }, me.e, h('span.ed', '✏️')), h('.ph-h', me.n || ''), levelSeg(),
+    if (k[0] === 'i') return stage(h('.ph-msg', h('button.ph-av.sticker', { style: { '--c': me.c }, onclick: profile }, me.e, h('span.ed', '✏️')), h('.ph-h', me.n || ''), levelSeg(), sizeSeg(),
       h('.ph-note', pub.game ? T('Look at the big screen', 'Kyk na die groot skerm') : T('You are in. The game starts on the big screen.', 'Jy is in. Die speletjie begin op die groot skerm.')),
       h('button.ph-link', { onclick: () => { clearTimeout(claimT); net.set('join/' + dev, { t: Date.now(), leave: 1 }); } }, T('This is not me', 'Dit is nie ek nie'))));
     shownAt = Date.now();
