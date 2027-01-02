@@ -21,6 +21,9 @@ html{font-size:clamp(12px,calc(.86vw + .8vh),32px);height:100%}
 body{height:100%;overflow:hidden;font-family:var(--body);font-weight:700;color:var(--ink);background:#1F2F5C;-webkit-font-smoothing:antialiased;user-select:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
+/* Safari on an iPad puts its own space inside a button. That stretched the round pictures and pushed the picture to one side. */
+button.av,button.ph-av,.ph-icons button,button.sw{padding:0;min-width:0;-webkit-appearance:none;appearance:none}
+button.av,button.ph-av{justify-content:center;overflow:visible}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #bg,#bg>div{position:fixed;top:0;right:0;bottom:0;left:0}
@@ -490,6 +493,22 @@ html.phone:is([data-size="1"],[data-size="2"]) .ph-link{opacity:1}
 html.phone:is([data-size="1"],[data-size="2"]) .seg button{padding:.2rem .7rem}
 @media (orientation:landscape) and (max-height:560px){html.phone[data-size="1"]{font-size:clamp(16px,5.7vh,25px)}html.phone[data-size="2"]{font-size:clamp(18px,6.5vh,28px)}html.phone[data-size="2"] .opts.q4{grid-template-columns:1fr 1fr}}
 @media (orientation:portrait) and (max-height:740px){html.phone[data-size="2"]{font-size:clamp(19px,min(6.2vw,3.15vh),31px)}html.phone[data-size="2"] .opts.q4{gap:.45rem}html.phone[data-size="2"] .opts.q4 .opt{min-height:2.9rem;padding-top:.45rem;padding-bottom:.5rem}html.phone[data-size="2"] .pk{padding:.7rem;gap:.55rem}}
+
+/* ---------- teams ---------- */
+#rib{display:flex;align-items:center;gap:.45rem;font-size:1.15rem;color:#fff;background:var(--tm);border-radius:1.4rem;padding:.2rem .95rem .2rem .5rem;box-shadow:var(--drop)}
+#rib:empty{display:none}#rib b{font-family:var(--disp);font-weight:400;font-size:1.35rem}#rib .re{font-size:1.5rem;line-height:1}
+html.tmturn:not(.phone) body::after{content:'';position:fixed;inset:0;z-index:40;pointer-events:none;box-shadow:inset 0 0 0 .45rem var(--tm)}
+.tmn{display:flex;flex-direction:column;line-height:1.1}.mem{display:flex;flex-wrap:wrap;gap:0 .45rem;max-width:15rem;font-size:.82rem;color:var(--ink)}.mem i{font-style:normal;opacity:.72}.mem i.now{opacity:1;font-weight:900;text-decoration:underline;text-decoration-thickness:.16em;text-underline-offset:.12em}
+.tmcards{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;width:min(94vw,70rem)}
+.tmcard{flex:1 1 13rem;max-width:20rem;padding:1rem 1rem 1.2rem;border-radius:1.4rem;display:flex;flex-direction:column;align-items:center;gap:.5rem;color:#fff;box-shadow:var(--drop)}
+.tmcard .e{font-size:4rem;line-height:1}.tmcard .tml{display:flex;flex-direction:column;gap:.25rem;font-size:1.35rem;font-weight:800}
+html.phone.tm #hud{background:var(--tm)}
+html.phone.tm body::after{content:'';position:fixed;inset:0;z-index:45;pointer-events:none;box-shadow:inset 0 0 0 .3rem var(--tm)}
+.ph-me{display:flex;flex-direction:column;line-height:1.05;min-width:0}.ph-tm{font-size:.85rem;color:#fff;opacity:.95}
+.tmmsg .e{font-size:5rem}.tmmsg.own{background:var(--c);border-radius:1.6rem;box-shadow:var(--drop);width:100%}
+.tmsw{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center}.tmsw button{display:flex;align-items:center;gap:.35rem;padding:.4rem .85rem;border-radius:1.4rem;background:rgba(255,244,220,.92);color:var(--ink);font-weight:900;font-size:1.05rem;text-shadow:none}.tmsw button.on{background:var(--c);color:#fff;outline:.2rem solid #fff}.tmsw .e{font-size:1.3rem;line-height:1;margin:0}
+html.phone.tm #hud .av{outline:.14rem solid #fff}
+html.tmturn:not(.phone) #strip{gap:1.5rem}
 </style>
 </head>
 <body>
@@ -1676,15 +1695,28 @@ const TEAMS = [
 const member = c => c.members[c.mi % c.members.length];
 const conOf = p => G.cons.find(c => c.members.includes(p));
 const pname = p => bi(p.name, p.name);
+/* Fair turns. Whoever had the fewest turns this evening comes first, and a tie goes by chance. So a game of one round does not start with the same player each time. */
+const WENT = new Map(); let wentLast = null, firstCon = null;
+/* A player who joins later counts as level with the others, so that nobody has to catch up. */
+const went = p => (WENT.has(p.id) ? WENT.get(p.id) : WENT.size ? Math.min(...WENT.values()) : 0);
+const fair = a => { const r = new Map(a.map(x => [x, Math.random()])); return a.slice().sort((x, y) => went(x) - went(y) || r.get(x) - r.get(y)); };
+/* The members of the team that is up, or the one player. */
+const side = c => (G.teamMode ? c.members : [member(c)]);
+const mates = c => c.members.filter(p => p !== member(c));
+const names = ps => { const n = ps.map(p => p.name); return n.length < 2 ? bi(n[0] || '', n[0] || '') : bi(n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1], n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1]); };
 function buildCons() {
-  if (G.teamMode) G.cons = TEAMS.slice(0, G.teamCount).map(t => ({ id: 't' + t.id, name: t.name, emoji: t.emoji, color: t.color, members: G.players.filter(p => p.team === t.id) })).filter(c => c.members.length);
+  if (G.teamMode) G.cons = TEAMS.slice(0, G.teamCount).map(t => ({ id: 't' + t.id, name: t.name, emoji: t.emoji, color: t.color, members: fair(G.players.filter(p => p.team % G.teamCount === t.id)) })).filter(c => c.members.length);
   else G.cons = G.players.map(p => ({ id: 'p' + p.id, name: pname(p), emoji: p.emoji, color: p.color, members: [p] }));
   G.cons.forEach(c => Object.assign(c, { score: 0, streak: 0, best: 0, right: 0, asked: 0, shares: 0, hard: 0, badges: [], mi: 0 }));
   G.players.forEach(p => { delete p.rate; p.imp = 0; });
-  G.ptr = 0;
+  /* The first team or player is drawn by chance, and never the one that started the game before. */
+  const go = G.cons.length > 2 ? G.cons.filter(c => c.id !== firstCon) : G.cons.length === 2 && firstCon ? G.cons.filter(c => c.id !== firstCon).slice(0, 1) : G.cons;
+  const low = G.teamMode ? go : go.filter(c => went(c.members[0]) === Math.min(...go.map(x => went(x.members[0]))));
+  const f = low[rnd(low.length)] || G.cons[0]; firstCon = f && f.id; G.ptr = G.first != null ? G.first : Math.max(0, G.cons.indexOf(f)); wentLast = null; G.act = null;
 }
+const inTurn = () => G.cons.map((c, i) => G.cons[(G.ptr + i) % G.cons.length]);
 function groupLang() { G.turnMember = null; const s = new Set(G.players.map(p => p.lang)); if (s.size === 1) setLang([...s][0], false); else setLang(G.uiLang, true); }
-function turnLang(c) { G.turnMember = member(c); setLang(G.turnMember.lang, false); }
+function turnLang(c) { G.turnMember = member(c); if (wentLast !== G.turnMember) { wentLast = G.turnMember; WENT.set(wentLast.id, went(wentLast) + 1); } setLang(G.turnMember.lang, false); }
 function nextCons(k) { const out = []; for (let i = 0; i < k; i++) out.push(G.cons[(G.ptr++) % G.cons.length]); return out; }
 /* A player stays on the level that was set for that player. Only Bible Board and Jacob's Ladder ask harder questions for more points.
    A question for everyone uses the middle level of the group. */
@@ -1696,7 +1728,7 @@ function hud(where) {
   const e = $('#hud'); e.textContent = '';
   add(e, [
     h('.logo', h('span.sticker', '🦁'), T('Lions’ Den', 'Leeukuil')),
-    where ? h('.where', where) : null, h('#clock'), h('.sp'),
+    where ? h('.where', where) : null, h('#rib'), h('#clock'), h('.sp'),
     h('button.hb#langbtn', { title: tx('Language (L)', 'Taal (L)'), onclick: cycleLang }, G.both ? 'EN+AF' : G.lang.toUpperCase()),
     h('button.hb', { title: tx('Sound (M)', 'Klank (M)'), onclick: e2 => { Sfx.on = !Sfx.on; e2.currentTarget.textContent = Sfx.on ? '🔊' : '🔇'; } }, Sfx.on ? '🔊' : '🔇'),
     h('button.hb', { title: tx('Full screen', 'Volskerm'), onclick: fullscreen }, '⛶'),
@@ -1717,7 +1749,7 @@ function strip() {
   const s = $('#strip'); s.textContent = ''; s.classList.toggle('many', G.cons.length > 6);
   G.cons.forEach((c, i) => {
     c.el = h('.chip', { onclick: () => G.chipTap && c.el.classList.contains('tap') && G.chipTap(c) },
-      h('span.av', { style: { '--c': c.color } }, c.emoji), B(c.name, 'nm'), h('span.sc', String(c.score)));
+      h('span.av', { style: { '--c': c.color } }, c.emoji), G.teamMode ? h('span.tmn', B(c.name, 'nm'), h('span.mem', c.members.map(p => h('i', { 'data-p': p.id }, p.name)))) : B(c.name, 'nm'), h('span.sc', String(c.score)));
     c.el.dataset.i = i; s.append(c.el);
   });
   crown(); Ph.mark();
@@ -1726,7 +1758,27 @@ function crown() {
   const top = Math.max(...G.cons.map(c => c.score));
   G.cons.forEach(c => { const k = $('.crown', c.el); if (k) k.remove(); if (top > 0 && c.score === top) c.el.append(h('span.crown', '👑')); });
 }
-function setActive(c) { G.cons.forEach(x => x.el && x.el.classList.toggle('on', x === c)); }
+/* Who is up. In a team game the top bar, the edge of the screen and every phone show it.
+   o.p: the player, when it is not the next one in the team. o.mates: what the rest of the team does. o.line: what the player does. */
+function setActive(c, o) {
+  G.cons.forEach(x => x.el && x.el.classList.toggle('on', x === c));
+  if (!G.teamMode) return;
+  const p = c && ((o && o.p) || member(c)); G.act = c ? { c: c.id, p: p.id, n: p.name, h: (o && o.mates) || null, l: (o && o.line) || null } : null;
+  $$('#strip .mem i').forEach(e => e.classList.toggle('now', !!p && e.dataset.p === String(p.id)));
+  const rib = $('#rib'), ed = document.documentElement; ed.classList.toggle('tmturn', !!c); if (c) ed.style.setProperty('--tm', c.color);
+  if (rib) { rib.textContent = ''; if (c) add(rib, [h('span.re', c.emoji), h('b', B(c.name)), h('span', p.name)]); }
+  Ph.pub();
+}
+/* The teams, before a team game starts. Each phone shows its own team. */
+async function lineup() {
+  if (!G.teamMode || G.cons.length < 2) return;
+  const first = G.cons[G.ptr % G.cons.length], foot = h('.q-foot', h('.say', h('b', B(F('The {t} start.', 'Die {t} begin.', { t: first.name })))));
+  groupLang();
+  stage(h('.h2', T('The teams', 'Die spanne')), h('.tmcards', G.cons.map(c => h('.tmcard.felt', { style: { '--c': c.color } }, h('span.e.sticker', c.emoji), h('.big', B(c.name)), h('.tml', c.members.map(p => h('span', p.emoji + ' ' + p.name)))))), h('.card.slim.stitch', foot));
+  Sfx.play('fan');
+  Ph.tell(G.players, p => { const c = conOf(p), m = c && c.members.filter(x => x !== p); return c ? { e: c.emoji, title: F('You are in the {t}', 'Jy is in die {t}', { t: c.name }), sub: m.length ? F('With {n}', 'Saam met {n}', { n: names(m) }) : null } : null; });
+  await nextBtn(foot, T('Start', 'Begin'));
+}
 function chipMode(ok, fn) {
   G.chipTap = fn || null;
   G.cons.forEach((c, i) => {
@@ -1869,17 +1921,17 @@ async function askQ(q, o) {
 
   if (o.style === 'turn') {
     const c = o.con, m = member(c);
-    setActive(c); turnLang(c);
+    setActive(c, { mates: F('Talk it over. {n} answers.', 'Praat saam daaroor. {n} antwoord.', { n: m.name }), line: bi('answers', 'antwoord') }); turnLang(c);
     status(h('b', B(pname(m))), o.sayTurn || T(', your answer?', ', jou antwoord?'));
     picked = await pickOpt(o.time, m);
     if (typeof picked === 'string') special = picked;
     else if (picked === q.ans) { winners = [c]; fast = !!timer && timer.frac() > .5; }
     else {
       if (picked >= 0) wrong(picked); else Sfx.play('bad');
-      Ph.tell([m], () => (picked >= 0 ? missed : late));
+      Ph.tell(side(c), () => (picked >= 0 ? missed : late));
       if (o.steal && G.cons.length > 1) {
         const s = stealer = G.cons[(G.cons.indexOf(c) + 1) % G.cons.length];
-        setActive(s); turnLang(s);
+        setActive(s, { mates: F('You can steal this one. {n} answers.', 'Julle kan hierdie een steel. {n} antwoord.', { n: member(s).name }), line: bi('can steal', 'kan steel') }); turnLang(s);
         status(h('b', B(s.name)), T(' can steal for half.', ' kan steel vir die helfte.'));
         const j = await pickOpt(o.time ? Math.min(15, o.time) : 0, member(s));
         if (j === q.ans) { winners = [s]; stole = true; } else if (j >= 0) wrong(j);
@@ -1909,7 +1961,7 @@ async function askQ(q, o) {
       chipMode(null); xb.forEach(b => b && b.remove()); readyMark(null);
       if (c === 'clue') { passed.clear(); addClue(++ci); Sfx.play('pop'); continue; }
       if (!c) break;
-      Sfx.play('buzz'); setActive(c); turnLang(c); optsEl.style.display = '';
+      Sfx.play('buzz'); setActive(c, { p: buzzer, line: bi('answers', 'antwoord') }); turnLang(c); optsEl.style.display = '';
       status(h('b', B(buzzer ? pname(buzzer) : c.name)), T(', what is it?', ', wat is dit?'));
       btns.forEach(b => { b.classList.remove('mask'); if (!b.classList.contains('wrong')) b.classList.remove('off'); });
       const i = await pickOpt(o.buzzTime || 15, buzzer || member(c));
@@ -1978,9 +2030,9 @@ async function askQ(q, o) {
     else if (ok) { give(o.con, v + (fast && !o.flat ? Math.round(v / 20) * 5 : 0)); Sfx.play('ok'); if (fast && !o.flat) toast('⚡ ', T('Quick answer bonus', 'Bonus vir ’n vinnige antwoord')); }
     else if (stole) { give(winners[0], Math.round(v / 2)); Sfx.play('ok'); badge(winners[0], 'st', '🦊', 'steals one', 'steel een'); }
     if (!ok && o.lose) give(o.con, -o.lose);
-    Ph.result([member(o.con)], () => (ok ? true : picked < 0 ? null : false), ansT, () => got.get(o.con) || 0, !ok && o.missTag ? Object.assign({ tag: o.missTag }, lv) : lv);
-    if (stealer) Ph.result([member(stealer)], () => stole, ansT, () => got.get(stealer) || 0, lv);
-    if (les) { const told = [member(o.con), stealer ? member(stealer) : null]; Ph.tell(G.players.filter(p => !told.includes(p)), () => Object.assign({ title: ansT }, lv)); }
+    Ph.result(side(o.con), () => (ok ? true : picked < 0 ? null : false), ansT, () => got.get(o.con) || 0, !ok && o.missTag ? Object.assign({ tag: o.missTag }, lv) : lv);
+    if (stealer) Ph.result(side(stealer), () => stole, ansT, () => got.get(stealer) || 0, lv);
+    if (les) { const told = side(o.con).concat(stealer ? side(stealer) : []); Ph.tell(G.players.filter(p => !told.includes(p)), () => Object.assign({ title: ansT }, lv)); }
   } else if (ff) {
     fpts.forEach((n, c) => { tally(c, winners.includes(c), q); give(c, n); });
     Sfx.play(winners.length ? 'ok' : 'bad');
@@ -2136,7 +2188,8 @@ function drawPad() {
 async function actGame(o) {
   const c = o.con, m = member(c);
   let w = o.word, swapped = false;
-  setActive(c); turnLang(c);
+  const team = G.teamMode && mates(c).length > 0, role = { mates: F('{n} acts or draws. You guess.', '{n} speel of teken. Julle raai.', { n: m.name }), line: bi('acts or draws', 'speel of teken') };
+  setActive(c, role); turnLang(c);
   const ends = [{ v: 'got', t: bi('Guessed it', 'Reg geraai') }, { v: 'no', t: bi('Give up', 'Gee op'), s: 1 }];
   let phone = Ph.has(m), mode = null;
   /* With a phone the card goes to the phone and nobody has to close their eyes. */
@@ -2161,10 +2214,10 @@ async function actGame(o) {
     };
     draw(); return box;
   }, { hold: true });
-  setActive(c); groupLang();
+  setActive(c, role); groupLang();
   const tb = tbar(), say = h('.say'), foot = h('.q-foot', say), mir = phone && mode === 'draw' ? mirrorPad() : null, body = mir ? mir.el : mode === 'draw' ? drawPad() : h('.hero.emoji', h('span.sticker', '🎭'));
   stage(h('.card.wide.stitch', h('.q-top', pill(['🎭 ', T('Act or draw', 'Speel of teken')], 'var(--grass)'), pill(String(o.value * 2), 'var(--mustard)', '.lt'), h('.grow'), pill(B(KIND[w.k]), null, '.lt')), tb, body, foot));
-  add(say, [h('b', B(pname(m))), mir ? T(' draws on the phone. Guess out loud.', ' teken op die foon. Raai hardop.') : mode === 'draw' ? T(' draws. Guess out loud.', ' teken. Raai hardop.') : T(' acts. No words, no sounds.', ' speel. Geen woorde of klanke nie.')]);
+  add(say, [h('b', B(pname(m))), mir ? T(' draws on the phone. ', ' teken op die foon. ') : mode === 'draw' ? T(' draws. ', ' teken. ') : T(' acts. No words, no sounds. ', ' speel. Geen woorde of klanke nie. '), team ? B(F('Only the {t} guess.', 'Net die {t} raai.', { t: c.name })) : mode === 'draw' ? T('Guess out loud.', 'Raai hardop.') : null]);
   let offD = null, got = false;
   if (mir) { Ph.net.set('draw', null); offD = Ph.net.stream('draw', s => mir.feed(s)); }
   try {
@@ -2196,7 +2249,7 @@ async function actGame(o) {
       Ph.tell(g.members, () => ({ tone: 'ok', e: '✅', title: bi('You guessed it', 'Jy het dit geraai'), pts: o.value }));
     }
   } else Sfx.play('bad');
-  Ph.tell([m], () => ({ tone: got ? 'ok' : 'no', e: got ? '🎉' : '⏱️', title: w.t, pts: mine }));
+  Ph.tell(side(c), () => ({ tone: got ? 'ok' : 'no', e: got ? '🎉' : '⏱️', title: w.t, pts: mine }));
   say.textContent = ''; add(say, h('b', got ? '✓' : '✗'));
   await nextBtn(foot); setActive(null);
 }
@@ -2205,9 +2258,10 @@ async function actGame(o) {
 const TCAT = { film: bi('🎬 Film and TV', '🎬 Flieks en TV'), music: bi('🎵 Music', '🎵 Musiek'), sport: bi('🏉 Sport', '🏉 Sport'), nz: bi('🥝 Kiwi life', '🥝 Kiwi-lewe'), world: bi('🌍 Places', '🌍 Plekke'), people: bi('🧑 People', '🧑 Mense'), food: bi('🍔 Food', '🍔 Kos'), know: bi('🔬 Nature and history', '🔬 Natuur en geskiedenis'), animals: bi('🐘 Animals', '🐘 Diere'), play: bi('🎮 Games and tech', '🎮 Speletjies en tegnologie'), xmas: bi('🎄 Christmas', '🎄 Kersfees'), bible: bi('📖 Bible', '📖 Bybel') };
 async function thirtyGame(o) {
   const c = o.con, m = member(c), S = o.time || 30, items = o.items, got = new Set(), V = o.value || 20;
-  setActive(c); turnLang(c);
+  const team = G.teamMode && mates(c).length > 0, role = { mates: F('{n} describes. You guess.', '{n} beskryf. Julle raai.', { n: m.name }), line: bi('describes', 'beskryf') };
+  setActive(c, role); turnLang(c);
   let phone = Ph.has(m);
-  const who = () => (G.teamMode ? T(c.name + ' guesses.', c.name + ' raai.') : T('Everyone else guesses.', 'Al die ander raai.'));
+  const who = () => (team ? B(F('Only the {t} guess.', 'Net die {t} raai.', { t: c.name })) : T('Everyone else guesses.', 'Al die ander raai.'));
   const start = await wait(done => {
     stage(h('.card.slim.stitch', { style: { alignItems: 'center' } }, h('.spot', m.emoji), h('.big', B(F('{n} describes', '{n} beskryf', { n: m.name }))), h('.mid', who()),
       h('.mid', phone ? T('The card is on the phone.', 'Die kaart is op die foon.') : T('Guessers, turn your backs to this screen.', 'Raaiers, draai julle rug na hierdie skerm.')),
@@ -2217,7 +2271,7 @@ async function thirtyGame(o) {
   });
   G.keys = null; if (start === 'tv') phone = false;
   for (let i = 3; i > 0; i--) { stage(h('.count', String(i))); Sfx.play('tick'); await sleep(700); }
-  Sfx.play('whoosh'); groupLang(); setActive(c);
+  Sfx.play('whoosh'); groupLang(); setActive(c, role);
   const tb = tbar(), say = h('.say'), foot = h('.q-foot', say), cnt = h('b.t30n', '0'), rows = [];
   let open = !phone, live = true;
   const paint = () => { rows.forEach((r, i) => { r.classList.toggle('on', got.has(i)); r.classList.toggle('hid', !open); }); cnt.textContent = String(got.size); };
@@ -2237,7 +2291,7 @@ async function thirtyGame(o) {
   Ph.tell([m], () => ({ tone: 'ok', e: '⏰', title: bi('Time', 'Tyd') }));
   await nextBtn(foot); G.keys = null;
   c.asked++; if (got.size) { c.right++; award(c, got.size * V); }
-  Ph.tell([m], () => ({ tone: got.size ? 'ok' : 'no', e: got.size ? '🎉' : '⏱️', title: bi(got.size + ' of ' + items.length, got.size + ' uit ' + items.length), pts: got.size * V }));
+  Ph.tell(side(c), () => ({ tone: got.size ? 'ok' : 'no', e: got.size ? '🎉' : '⏱️', title: bi(got.size + ' of ' + items.length, got.size + ' uit ' + items.length), pts: got.size * V }));
   setActive(null);
 }
 
@@ -2245,11 +2299,13 @@ async function thirtyGame(o) {
 async function headsGame(o) {
   const c = o.con, m = member(c), S = o.time || 60, words = o.words, V = o.value || 10, res = [];
   let t0 = 0;
-  setActive(c); turnLang(c);
+  const team = G.teamMode && mates(c).length > 0, role = { mates: F('{n} guesses. Describe the word. Do not say it.', '{n} raai. Beskryf die woord. Moenie dit sê nie.', { n: m.name }), line: bi('guesses', 'raai') };
+  const who = () => (team ? B(F('Only the {t} describe the word.', 'Net die {t} beskryf die woord.', { t: c.name })) : T('The others describe the word.', 'Die ander beskryf die woord.'));
+  setActive(c, role); turnLang(c);
   let phone = Ph.has(m);
   const start = await wait(done => {
     stage(h('.card.slim.stitch', { style: { alignItems: 'center' } }, h('.spot', m.emoji), h('.big', B(F('{n} guesses', '{n} raai', { n: m.name }))),
-      h('.mid', phone ? T('Tap Ready on the phone, then hold it on your forehead with the screen to the others.', 'Tik Gereed op die foon en hou dit dan teen jou voorkop met die skerm na die ander.') : T('Turn your back to this screen. The others describe the word.', 'Draai jou rug na hierdie skerm. Die ander beskryf die woord.')),
+      h('.mid', phone ? T('Tap Ready on the phone, then hold it on your forehead with the screen to the others.', 'Tik Gereed op die foon en hou dit dan teen jou voorkop met die skerm na die ander.') : T('Turn your back to this screen.', 'Draai jou rug na hierdie skerm.')), h('.mid', who()),
       phone ? h('.mid', T('Tilt down for right. Tilt up to pass.', 'Kantel af vir reg. Kantel op om aan te gee.')) : null,
       h('.row', phone ? null : h('button.btn.big', { onclick: () => done('tv') }, T('Start', 'Begin'), h('kbd', 'space')), phone ? h('button.btn.sm.ghost', { onclick: () => done('tv') }, T('Use this screen', 'Gebruik hierdie skerm')) : null)));
     G.keys = k => { if (!phone && (k === ' ' || k === 'enter')) done('tv'); };
@@ -2257,13 +2313,13 @@ async function headsGame(o) {
   });
   G.keys = null; if (start === 'tv') { phone = false; Ph.keep = null; Ph.clear(m); }
   for (let i = 3; i > 0; i--) { stage(h('.count', String(i))); Sfx.play('tick'); await sleep(phone && t0 ? Math.max(100, (t0 - Net.now() - (i - 1) * 1000)) : 1000); }
-  Sfx.play('whoosh'); groupLang(); setActive(c);
+  Sfx.play('whoosh'); groupLang(); setActive(c, role);
   const tb = tbar(), say = h('.say'), foot = h('.q-foot', say), cnt = h('b.t30n', '0'), word = h('.hu-word'), log = h('.hu-log');
   let at = 0;
   const mark = (i, ok) => { if (res.some(r => r.i === i) || !words[i]) return; res.push({ i, ok }); Sfx.play(ok ? 'ok' : 'pop'); cnt.textContent = String(res.filter(r => r.ok).length); log.prepend(h('span.badge' + (ok ? '.ok' : '.no'), (ok ? '✓ ' : '↷ '), B(words[i]))); };
   const show = () => { word.textContent = ''; if (words[at]) add(word, B(words[at])); };
   stage(h('.card.wide.stitch', h('.q-top', pill(['🙃 ', T('Heads Up', 'Kop Op')], '#9B5DE5'), pill([cnt, ' ✓'], 'var(--mustard)', '.lt')), tb, phone ? h('.hero.emoji', h('span.sticker', '🙃')) : word, log, foot));
-  add(say, [h('b', B(pname(m))), T(' guesses. Describe the word. Do not say it.', ' raai. Beskryf die woord. Moenie dit sê nie.')]);
+  add(say, [h('b', B(pname(m))), T(' guesses. ', ' raai. '), who()]);
   await wait(done => {
     countdown(S, { bar: tb, left: phone && t0 ? Math.max(1, S - (Net.now() - t0) / 1000) : S, onEnd: () => done() });
     if (phone) Ph.hand[m.id] && (Ph.hand[m.id].fn = (p, v) => { if (v === 'end') done(); else if (v && typeof v === 'object') mark(+v.i, !!v.ok); });
@@ -2278,7 +2334,7 @@ async function headsGame(o) {
   const n = res.filter(r => r.ok).length;
   say.textContent = ''; add(say, h('b', B(F('{n} right', '{n} reg', { n }))));
   c.asked++; if (n) { c.right++; award(c, n * V); }
-  Ph.tell([m], () => ({ tone: n ? 'ok' : 'no', e: n ? '🎉' : '⏱️', title: bi(n + ' right', n + ' reg'), pts: n * V }));
+  Ph.tell(side(c), () => ({ tone: n ? 'ok' : 'no', e: n ? '🎉' : '⏱️', title: bi(n + ' right', n + ' reg'), pts: n * V }));
   await nextBtn(foot); setActive(null);
 }
 
@@ -2539,8 +2595,10 @@ const Ph = {
     Ph.pt = setTimeout(() => {
       const sc = {}; if (G.mode) G.players.forEach(p => { const c = conOf(p); if (c) sc[p.id] = c.score; });
       const x = Ph.nx, need = x && x.all ? Ph.nxNeed().map(p => String(p.id)) : null;
-      Ph.net.set('pub', { t: Date.now(), game: G.mode ? 1 : 0, nx: x ? x.n : 0, nl: x ? x.l : null, nw: x ? x.w : 0, na: need ? 1 : 0, nq: need, ng: need ? need.filter(id => x.got.has(id)) : null,
-        roster: G.players.map(p => ({ id: p.id, n: p.name || '', e: p.emoji, c: p.color, l: p.lang, s: p.skill || 2, d: p.dev || '' })), sc });
+      /* Team games: the teams, and who is up. */
+      const tms = G.teamMode ? TEAMS.slice(0, G.teamCount).map(t => ({ id: 't' + t.id, n: t.name, e: t.emoji, c: t.color })) : null;
+      Ph.net.set('pub', { t: Date.now(), game: G.mode ? 1 : 0, tms, act: G.mode && G.act ? G.act : null, nx: x ? x.n : 0, nl: x ? x.l : null, nw: x ? x.w : 0, na: need ? 1 : 0, nq: need, ng: need ? need.filter(id => x.got.has(id)) : null,
+        roster: G.players.map(p => ({ id: p.id, n: p.name || '', e: p.emoji, c: p.color, l: p.lang, s: p.skill || 2, d: p.dev || '', g: G.teamMode ? p.team % G.teamCount : null })), sc });
     }, 120);
   },
   /* Seat requests from phones. Requests that were in the room before this screen opened are skipped. The saved seats stand. */
@@ -2573,6 +2631,7 @@ const Ph = {
       p.dev = dev; if (lang) p.lang = lang; ch = true;
       /* The player's own picture and level, chosen on the phone. */
       if ([1, 2, 3].includes(+j.s)) p.skill = +j.s;
+      if (!G.mode && G.teamMode && j.g != null && +j.g >= 0 && +j.g < G.teamCount) p.team = +j.g;
       if (j.e && AVATARS.includes(j.e) && j.e !== p.emoji) {
         p.emoji = j.e;
         const c = G.mode && !G.teamMode ? conOf(p) : null, av = c && c.el && $('.av', c.el);
@@ -3025,7 +3084,7 @@ const RUN = {
     const R = G.opt.rungs === 8 ? [100, 200, 300, 500, 1000, 2000, 4000, 8000] : [100, 200, 300, 500, 800, 1200, 1800, 2500, 3500, 5000, 7500, 10000], safe = G.opt.rungs === 8 ? [2, 5] : [3, 7], secs = secSet(), depth = G.opt.depth;
     const lad = cur => h('.lad', R.map((v, i) => h('.rung' + (i < cur ? '.done' : i === cur ? '.cur' : '') + (safe.includes(i) ? '.safe' : ''), h('span', String(i + 1)), h('span', String(v)))));
     let n = 0;
-    for (const con of G.cons) {
+    for (const con of inTurn()) {
       scene(['dawn', 'day', 'dusk', 'night'][n++ % 4]);
       const tools = [
         { en: '50:50', af: '50:50', use: ({ q, btns }) => { sample(btns.map((b, i) => i).filter(i => i !== q.ans), 2).forEach(i => btns[i].classList.add('dim', 'off')); } },
@@ -3066,7 +3125,7 @@ const RUN = {
     const rule = W === 'none' ? null : LIGHTW[W];
     const intro = { en: F('{s} seconds. Answer as many as you can.', '{s} sekondes. Antwoord soveel as wat jy kan.', { s: S }).en + (rule ? ' ' + rule.en : ''), af: F('{s} seconds. Answer as many as you can.', '{s} sekondes. Antwoord soveel as wat jy kan.', { s: S }).af + (rule ? ' ' + rule.af : '') };
     scene('desert');
-    for (const con of G.cons) {
+    for (const con of inTurn()) {
       const m = member(con), before = con.score; setActive(con); turnLang(con);
       await wait(done => {
         stage(h('.card.slim.stitch', { style: { alignItems: 'center' } }, h('.spot', con.emoji), h('.big', B(con.name)), h('.mid', B(intro)), h('button.btn.big', { onclick: () => done() }, T('Go', 'Gaan'), h('kbd', 'space'))));
@@ -3137,12 +3196,12 @@ async function startGame(id) {
   G.mode = id; buildCons();
   hud(h('span')); setWhere(M.e + ' ', B(M.n)); strip(); Ph.pub();
   let res = 'menu';
-  try { await RUN[id](); res = await podium(); }
+  try { if (id !== 'fire') await lineup(); await RUN[id](); res = await podium(); }
   catch (e) {
     if (e === FINISH) { try { res = await podium(); } catch (e2) { res = 'menu'; } }
     else if (e !== QUIT) { console.error(e); toast('⚠️ ' + (e && e.message)); }
   }
-  G.timers.forEach(t => t.stop()); G.timers = []; G.keys = null; G.chipTap = null; G.force = null; G.paused = false; G.phPaint = null; modal(null); $('#clock').textContent = ''; Ph.sweep();
+  G.timers.forEach(t => t.stop()); G.timers = []; G.keys = null; G.chipTap = null; G.force = null; G.paused = false; G.phPaint = null; modal(null); $('#clock').textContent = ''; setActive(null); G.act = null; Ph.sweep();
   if (res === 'again') return startGame(id);
   screenModes();
 }
@@ -3331,9 +3390,16 @@ function phoneBoot() {
     add(grid, AVATARS.map(a => h('button' + (a === me.e ? '.on' : used.has(a) ? '.off' : ''), { onclick: ev => { if (used.has(a)) return; $$('button', grid).forEach(b => b.classList.remove('on')); ev.currentTarget.classList.add('on'); me.e = a; setMe({ e: a }); bar(); } }, a)));
     modal(h('.card.stitch.ph-prof', h('.ph-top', T('Your picture', 'Jou prentjie')), grid, h('.ph-top', T('Your level', 'Jou vlak')), h('.ph-pf', levelSeg(), h('.ph-top', T('Text size', 'Teksgrootte')), sizeSeg(), h('button.btn', { onclick: () => { modal(null); key = ''; main(); } }, T('Done', 'Klaar')))));
   }
+  /* Team games: the bar takes the colour of the team, so a player always sees which team this is. */
+  const myTeam = () => (me && pub && pub.tms && me.g != null ? pub.tms[me.g] : null);
+  const myMates = () => ((pub && pub.roster) || []).filter(x => x.n && x.g === me.g && x.id !== me.id).map(x => x.n);
+  const join2 = n => (n.length < 2 ? bi(n[0] || '', n[0] || '') : bi(n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1], n.slice(0, -1).join(', ') + ' en ' + n[n.length - 1]));
+  function teamSeg() {
+    return h('.tmsw', pub.tms.map((t, i) => h('button' + (i === me.g ? '.on' : ''), { style: { '--c': t.c }, onclick: () => { if (i === me.g) return; me.g = i; setMe({ g: i }); bar(); key = ''; main(); } }, h('span.e', t.e), B(t.n))));
+  }
   function bar() {
-    hudEl.textContent = '';
-    add(hudEl, [me ? [h('button.av', { style: { '--c': me.c }, onclick: profile }, me.e), h('span.ph-me', me.n || '')] : h('.logo', h('span.sticker', '🦁'), T('Lions’ Den', 'Leeukuil')), h('.sp'),
+    hudEl.textContent = ''; const tm = myTeam(), ed = document.documentElement; ed.classList.toggle('tm', !!tm); if (tm) ed.style.setProperty('--tm', tm.c);
+    add(hudEl, [me ? [h('button.av', { style: { '--c': me.c }, onclick: profile }, me.e), h('span.ph-me', me.n || '', tm ? h('small.ph-tm', tm.e + ' ', B(tm.n)) : null)] : h('.logo', h('span.sticker', '🦁'), T('Lions’ Den', 'Leeukuil')), h('.sp'),
       me && pub && pub.game ? h('span.ph-sc', String((pub.sc || {})[me.id] || 0)) : null,
       h('span.seg', ['en', 'af'].map(l => h('button' + (l === lang ? '.on' : ''), { onclick: () => setL(l) }, l.toUpperCase())))]);
   }
@@ -3370,7 +3436,7 @@ function phoneBoot() {
     const go = () => { if (me || tries++ > 4) return; net.set('join/' + dev, Object.assign({ t: Date.now() }, o)); claimT = setTimeout(go, 2500); };
     go();
   }
-  const keyNow = () => (!pub ? 'wait' : !me ? 'seat' + (pub.game ? 1 : 0) : view ? 'v' + view.n : 'idle' + (pub.game ? 1 : 0) + me.e + (me.s || 2));
+  const keyNow = () => (!pub ? 'wait' : !me ? 'seat' + (pub.game ? 1 : 0) : view ? 'v' + view.n : 'idle' + (pub.game ? 1 : 0) + me.e + (me.s || 2) + (pub.tms ? 't' + me.g + myMates().join() + JSON.stringify(pub.game ? pub.act || 0 : 0) : ''));
   function main() {
     clearTimeout(idleT);
     const k = keyNow();
@@ -3390,7 +3456,14 @@ function phoneBoot() {
         pub.game ? h('.ph-note', T('A game is running. Tap your name to join it.', '’n Speletjie is aan die gang. Tik op jou naam om aan te sluit.')) : [h('.ph-note', T('New here? Type your name.', 'Nuut hier? Tik jou naam.')), nm, h('button.btn', { onclick: join }, T('Join', 'Sluit aan'))]));
       return fillSeats();
     }
-    if (k[0] === 'i') return stage(h('.ph-msg', h('button.ph-av.sticker', { style: { '--c': me.c }, onclick: profile }, me.e, h('span.ed', '✏️')), h('.ph-h', me.n || ''), levelSeg(), sizeSeg(),
+    /* Between turns in a team game: who is up, and what this player does now. */
+    if (k[0] === 'i' && pub.game && myTeam()) {
+      const a = pub.act, t = a && pub.tms.find(x => x.id === a.c), own = t === myTeam();
+      return stage(h('.ph-msg.tmmsg' + (own ? '.own' : ''), { style: { '--c': (t || myTeam()).c } }, h('span.e.sticker', (t || myTeam()).e),
+        h('.ph-h', !t ? B(myTeam().n) : own ? T('Your team is up', 'Jou span is aan die beurt') : B(F('The {t} are up', 'Die {t} is aan die beurt', { t: t.n }))),
+        h('.ph-note', !t ? T('Look at the big screen', 'Kyk na die groot skerm') : own && a.h && a.p !== me.id ? B(a.h) : a.p === me.id ? T('Look at the big screen', 'Kyk na die groot skerm') : h('b', a.n, a.l ? [' ', B(a.l)] : null))));
+    }
+    if (k[0] === 'i') return stage(h('.ph-msg', h('button.ph-av.sticker', { style: { '--c': me.c }, onclick: profile }, me.e, h('span.ed', '✏️')), h('.ph-h', me.n || ''), !pub.game && myTeam() ? [h('.ph-note', myMates().length ? B(F('In the {t}, with {n}', 'In die {t}, saam met {n}', { t: myTeam().n, n: join2(myMates()) })) : B(F('In the {t}', 'In die {t}', { t: myTeam().n }))), teamSeg()] : null, levelSeg(), sizeSeg(),
       h('.ph-note', pub.game ? T('Look at the big screen', 'Kyk na die groot skerm') : T('You are in. The game starts on the big screen.', 'Jy is in. Die speletjie begin op die groot skerm.')),
       h('button.ph-link', { onclick: () => { clearTimeout(claimT); net.set('join/' + dev, { t: Date.now(), leave: 1 }); } }, T('This is not me', 'Dit is nie ek nie'))));
     shownAt = Date.now();
