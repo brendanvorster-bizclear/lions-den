@@ -532,6 +532,16 @@ body.phone .party{position:fixed;z-index:60}
 [data-anim=off] .tflash.calm{animation:tcalm 1.1s ease-out both!important}
 @keyframes tcalm{0%{opacity:0}15%,35%{opacity:.75}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.tflash{animation:tcalm 1.1s ease-out both}}
+/* a call in the middle of the big screen */
+.calll{position:absolute;inset:0;z-index:8;pointer-events:none;display:grid;place-items:center}
+.call{display:flex;align-items:center;gap:30px;padding:26px 46px 26px 30px;border-radius:30px;background:rgba(6,16,11,.93);color:var(--cream);box-shadow:0 0 0 4px var(--brass),0 30px 90px rgba(0,0,0,.6);max-width:1240px;animation:callin .32s cubic-bezier(.2,1.5,.4,1) both}
+.call .av{width:132px;height:132px;font-size:80px}
+.call-h{font:500 31px/1.25 'DM Sans',sans-serif;opacity:.86}.call-b{font:600 78px/1.06 'Fraunces',serif;text-wrap:balance}.call-s{font:600 32px/1.3 'DM Sans',sans-serif;margin-top:6px}
+.call.yes{background:#0f5d3a;box-shadow:0 0 0 5px #8fe0a8,0 30px 90px rgba(0,0,0,.6)}.call.no{background:#7d1f1f;box-shadow:0 0 0 5px #ffb4a4,0 30px 90px rgba(0,0,0,.6)}
+.call.wait{animation:callpulse .45s ease-in-out infinite alternate}
+.call-c{display:flex;gap:8px;flex-wrap:wrap;max-width:300px;justify-content:center}.call-c .fcd{width:66px;height:92px}.call-c:not(:has(.fcd:nth-child(3))) .fcd{width:112px;height:157px}
+@keyframes callin{from{opacity:0;transform:scale(.6)}}@keyframes callpulse{to{transform:scale(1.045)}}
+
 </style>
 </head>
 <body>
@@ -1069,7 +1079,7 @@ firebase/app/dist/esm/index.esm.js:
     count(n) { return (this.Z[n] || []).length; }
     top(n) { const a = this.Z[n]; return a && a.length ? a[a.length - 1] : null; }
     hand(p) { return this.z('hand:' + p); }
-    clear() { this.Z = {}; this.up = {}; this.pos = {}; this.grid = null; this.L.center = null; this.L.suit = null; this.L.pot = 0; this.L.tens = 0; this.tens = null; this.touch(); }
+    clear() { this.Z = {}; this.up = {}; this.pos = {}; this.grid = null; this.L.center = null; this.L.call = null; this.L.suit = null; this.L.pot = 0; this.L.tens = 0; this.tens = null; this.touch(); }
     newDeck(n, only, jokers) {
       let ids = [];
       for (let d = 0; d < (n || 1); d++) for (const s of SUITS) for (const r of RANKS) ids.push(r + s + (d ? d : ''));
@@ -1117,6 +1127,8 @@ firebase/app/dist/esm/index.esm.js:
     info(a) { this.L.info = [].concat(a).filter(Boolean); this.touch(); }
     center(x) { this.L.center = x || null; this.touch(); }
     /* How tense the table is, 0 to 1. A game sets it for a moment, or gives a function that reads it from the cards. */
+    /* Puts a call in the middle of the big screen, with a spoken line when voices are on. call(null) takes it away. */
+    call(o, line) { this.L.call = o || null; if (o && line) this.fx('say', { line }); this.touch(); }
     tense(v) { this.L.tens = v || 0; this.touch(); }
     tension() { return this.dead ? 0 : Math.max(this.L.tens || 0, (this.tens && this.tens()) || 0); }
     suit(s) { this.L.suit = s || null; this.touch(); }
@@ -1486,7 +1498,7 @@ firebase/app/dist/esm/index.esm.js:
           taps.sort((x, y) => x.t - y.t);
           const w = taps[0].p, pile = ctx.z('pile').slice();
           ctx.fx('snap', { p: w }); ctx.won(w); ctx.turn(w); ctx.say(F('{p} snaps {n} cards', '{p} snap {n} kaarte', { p: ctx.name(w), n: pile.length }), { p: w, k: 'win' });
-          await ctx.hold(1000);
+          ctx.call({ p: w, k: 'yes', big: F('{p} snaps!', '{p} snap!', { p: ctx.name(w) }), sub: root.CE.cnt(pile.length, 'card') }); await ctx.hold(1500); ctx.call(null);
           ctx.put(pile, 'won:' + w, { up: false }); won[w] += pile.length; locked.clear(); P.forEach(sub); a1 = a2 = null;
           await ctx.t(450); ctx.turn(null);
         } else if (match && locked.size) { locked.clear(); P.forEach(sub); }
@@ -2149,6 +2161,10 @@ firebase/app/dist/esm/index.esm.js:
 (function (root) {
   const { cr, bi, F, rname } = root.CE, { result } = root.GL;
   const SEQ = 'A23456789TJQK';
+  /* Each line has a recording with the same id in voices.js. */
+  const ACCUSE = [['a1', bi('You lie!', 'Jy lieg!')], ['a2', bi('Liar! Liar!', 'Leuenaar! Leuenaar!')], ['a3', bi('I do not believe you!', 'Ek glo jou nie!')], ['a4', bi('Not a chance!', 'Nooit nie!')], ['a5', bi('Oh, please!', 'Ag, asseblief!')], ['a6', bi('I smell a lie', 'Ek ruik ’n leuen')]];
+  const TRUE = [['t1', bi('I only speak the truth!', 'Ek praat net die waarheid!')], ['t2', bi('How dare you doubt me!', 'Hoe durf jy aan my twyfel!')], ['t3', bi('Honest as the day is long!', 'So eerlik soos die dag lank is!')], ['t4', bi('I told you so!', 'Ek het mos gesê!')]];
+  const CAUGHT = [['c1', bi('Caught red handed!', 'Op heterdaad betrap!')], ['c2', bi('Your nose is growing!', 'Jou neus word langer!')], ['c3', bi('The truth is out', 'Die waarheid is uit')], ['c4', bi('Busted!', 'Gevang!')]];
   root.defGame({
     id: 'cheat', name: bi('Cheat', 'Kul'), min: 3, max: 8, order: 'A23456789TJQK', sort: 'rank', show: ['9S', '9H', '4C'],
     tag: bi('Play cards face down and say what they are. Lie well, or catch a liar.', 'Speel kaarte onderstebo en sê wat hulle is. Lieg goed, of vang ’n leuenaar.'),
@@ -2199,12 +2215,17 @@ firebase/app/dist/esm/index.esm.js:
           on: (p, a) => (a.k === 'tap' ? 1 : undefined), auto: p => (will[p] ? {k:'tap'} : null)
         });
         if (!rc.late) {
-          const ch = rc.p; ctx.fx('snap'); ctx.say(F('{c} calls cheat on {p}', '{c} sê {p} kul', { c: nm(ch), p: nm(cur) }), { p: ch, k: 'hot' });
-          ctx.tense(0.9); await ctx.hold(1300); ctx.tense(0); ctx.put(cards, 'row:show', { up: true }); ctx.fx('flip'); await ctx.hold(1900);
-          const loser = honest ? ch : cur, all = ctx.z('pile').concat(ctx.z('row:show'));
-          const took = root.CE.cnt(all.length, 'card');
+          /* First the accusation, then a short heartbeat, then the cards and who was right. */
+          const ch = rc.p, acc = ctx.pick(ACCUSE); ctx.fx('snap'); ctx.say(F('{c} calls cheat on {p}', '{c} sê {p} kul', { c: nm(ch), p: nm(cur) }), { p: ch, k: 'hot' });
+          ctx.center(null); ctx.nudge(cur, F('{c} says you lie', '{c} sê jy lieg', { c: nm(ch) }));
+          ctx.call({ p: ch, k: 'ask', head: F('{c} says to {p}', '{c} sê vir {p}', { c: nm(ch), p: nm(cur) }), big: acc[1] }, acc[0]);
+          ctx.tense(0.9); await ctx.hold(1700); ctx.tense(1);
+          ctx.call({ p: ch, k: 'wait', head: claim, big: bi('And ...', 'En ...') }); await ctx.hold(900);
+          ctx.tense(0); ctx.put(cards, 'row:show', { up: true }); ctx.fx('flip');
+          const loser = honest ? ch : cur, all = ctx.z('pile').concat(ctx.z('row:show')), took = root.CE.cnt(all.length, 'card'), rep = ctx.pick(honest ? TRUE : CAUGHT);
+          ctx.call({ p: ch, k: honest ? 'no' : 'yes', head: claim, big: honest ? F('{c} is wrong!', '{c} is verkeerd!', { c: nm(ch) }) : F('{c} is right!', '{c} is reg!', { c: nm(ch) }), sub: F('{l} takes {n}', '{l} vat {n}', { l: nm(loser), n: took }), cards: cards.slice(0, 8) }, rep[0]);
           ctx.say(honest ? F('It was true. {l} takes {n}', 'Dit was waar. {l} vat {n}', { l: nm(loser), n: took }) : F('It was a lie. {l} takes {n}', 'Dit was ’n leuen. {l} vat {n}', { l: nm(loser), n: took }), { p: loser, k: 'bad' });
-          ctx.fx(honest ? 'bad' : 'win', { p: honest ? null : ch }); ctx.put(all, 'hand:' + loser, { up: false }); pill(); await ctx.hold(1500);
+          ctx.fx(honest ? 'bad' : 'win', { p: honest ? null : ch }); await ctx.hold(2500); ctx.call(null); ctx.put(all, 'hand:' + loser, { up: false }); pill(); await ctx.hold(600);
         }
         ctx.center(null); ctx.tense(0);
         if (!ctx.hand(cur).length) { winner = cur; break; }
@@ -2379,14 +2400,14 @@ firebase/app/dist/esm/index.esm.js:
         if (r2.v === '') continue;
         const t = r2.v, got = ctx.hand(t).filter(c => cr(c) === rk), who = { p: nm(cur), t: nm(t), r: rname(rk, 2) };
         delete dry[cur + rk]; dry[t + rk] = 1;
-        ctx.say(F('{p} asks {t} for {r}', '{p} vra {t} vir {r}', who), { p: cur }); await ctx.hold(1100);
+        ctx.say(F('{p} asks {t} for {r}', '{p} vra {t} vir {r}', who), { p: cur }); ctx.call({ p: cur, k: 'ask', head: F('{p} asks {t}', '{p} vra vir {t}', who), big: F('Any {r}?', 'Enige {r}?', who) }); await ctx.hold(1400);
         let again = false;
-        if (got.length) { ctx.put(got, 'hand:' + cur); ctx.fx('card'); ctx.say(F('{t} gives {p} {n} {r}', '{t} gee vir {p} {n} {r}', { t: nm(t), p: nm(cur), n: got.length, r: rname(rk, got.length) }), { p: t }); again = true; await ctx.hold(900); }
+        if (got.length) { ctx.put(got, 'hand:' + cur); ctx.fx('card'); ctx.say(F('{t} gives {p} {n} {r}', '{t} gee vir {p} {n} {r}', { t: nm(t), p: nm(cur), n: got.length, r: rname(rk, got.length) }), { p: t }); ctx.call({ p: t, k: 'yes', head: F('{t} gives {p}', '{t} gee vir {p}', who), big: F('{n} {r}', '{n} {r}', { n: got.length, r: rname(rk, got.length) }), cards: got.slice() }); again = true; await ctx.hold(1500); ctx.call(null); }
         else {
-          ctx.say(ctx.count('deck') ? F('{t} has no {r}. Go fish', '{t} het geen {r} nie. Gaan vis', who) : F('{t} has no {r}. The pond is empty', '{t} het geen {r} nie. Die dam is leeg', who), { p: t }); ctx.fx('knock');
+          ctx.say(ctx.count('deck') ? F('{t} has no {r}. Go fish', '{t} het geen {r} nie. Gaan vis', who) : F('{t} has no {r}. The pond is empty', '{t} het geen {r} nie. Die dam is leeg', who), { p: t }); ctx.call({ p: t, k: 'no', head: F('{t} has no {r}', '{t} het geen {r} nie', who), big: ctx.count('deck') ? bi('Go fish!', 'Gaan vis!') : bi('The pond is empty', 'Die dam is leeg') }, ctx.count('deck') ? ctx.pick(['f1', 'f2']) : null); ctx.fx('knock'); await ctx.hold(600);
           const c = await pull();
           if (c && cr(c) === rk) { again = true; ctx.say(F('{p} fished the {r}', '{p} het die {r} gevang', { p: nm(cur), r: rname(rk, 1) }), { p: cur, k: 'hot' }); }
-          await ctx.hold(800);
+          await ctx.hold(1000); ctx.call(null);
         }
         await bookCheck(cur);
         if (!again) cur = ctx.after(cur);
@@ -2696,7 +2717,7 @@ const Store = (() => {
 /* ---------- settings, kept per device ---------- */
 const Cfg = Object.assign({
   anim: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'full',
-  deck: 'classic', snd: true, lang: 'en', help: true, vib: true, flash: true, susp: true, adv: 'tap', size: 0, open: false
+  deck: 'classic', snd: true, lang: 'en', help: true, vib: true, flash: true, susp: true, voice: true, adv: 'tap', size: 0, open: false
 }, Store.get('cfg', {}));
 if (PHONE && Cfg.lang === 'both') Cfg.lang = 'en';
 function applyCfg() { const d = document.documentElement; d.dataset.anim = Cfg.anim; d.dataset.deck = Cfg.deck; d.dataset.size = PHONE ? Cfg.size : 0; d.lang = Cfg.lang === 'af' ? 'af' : 'en'; }
@@ -2782,6 +2803,7 @@ const Sfx = (() => {
   /* Each sound's own level, set from measurements so that they sit well together. */
   const LV = { card: 4.7, deal: 5.2, flip: 4.2, shuffle: 5, sweep: 3.3, chips: 6.3, clink: 17, win: 0.95, epic: 0.62, boom: 1.3, heart: 1, bad: 2.1, snap: 3.2, call: 1.3, knock: 1.1, turn: 2.5, ping: 1.3, pop: 4 };
   if (PHONE) LV.win = 2.6;   // a phone speaker is small
+  const clips = {}; let now_ = null;
   let ac = null, bus = null, room = null, out = null, wet = null, nb = null, clapB = null, lastWin = 0;
   const R = (a, b) => a + Math.random() * (b - a);
   function rig(c) {
@@ -2885,11 +2907,23 @@ const Sfx = (() => {
     pop() { nz(0, 0.03, 2900, 0.3, { q: 9, send: 0.3 }); bell(1760, 0, 0.5, 0.07); }
   };
   return {
-    play(k, x) { if (!Cfg.snd) return; try { if (S[k] && ctx()) run(k, x); } catch (e) { /* sound is optional */ } }, wake() { try { ctx(); } catch (e) { /* sound is optional */ } },
+    play(k, x) { if (!Cfg.snd) return; try { if (S[k] && ctx()) run(k, x); } catch (e) { /* sound is optional */ } }, /* A recorded line, with a little of the same room as the other sounds. */
+    clip(id, b64) {
+      if (!ctx()) return; const go = b => { const n = ac.createBufferSource(), g = ac.createGain(), w = ac.createGain(); n.buffer = b; g.gain.value = 1.5; w.gain.value = 0.28; n.connect(g).connect(bus); n.connect(w).connect(room); if (now_) try { now_.stop(); } catch (e) { /* it ended */ } now_ = n; n.start(); };
+      if (clips[id]) return go(clips[id]); const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+      ac.decodeAudioData(u.buffer, b => { clips[id] = b; go(b); }, () => {});
+    },
+    wake() { try { ctx(); } catch (e) { /* sound is optional */ } },
     /* For tests: renders one sound to samples. */
     rend(k, secs) { const keep = ac; rig(new OfflineAudioContext(2, 44100 * secs, 44100)); run(k, 0.7); const c = ac; ac = keep; return c.startRendering(); }
   };
 })();
+/* ---------- spoken lines on the big screen ----------
+   Recorded lines in voices.js, in English. Only the big screen loads them. Settings can switch them off. */
+const Say = {
+  load() { if (PHONE || Say.el || window.VOX) return; Say.el = document.createElement('script'); Say.el.src = 'voices.js?1'; Say.el.onerror = () => { Say.el = null; }; document.head.append(Say.el); },
+  line(id) { if (PHONE || !Cfg.snd || !Cfg.voice || !window.VOX || !VOX[id]) return false; Sfx.clip(id, VOX[id]); return true; }
+};
 const buzz = p => { if (Cfg.vib && navigator.vibrate) try { navigator.vibrate(p); } catch (e) { /* not on this phone */ } };
 
 /* ---------- suspense: heartbeat, dark edges and a small shake. Each device can switch it off. ---------- */
@@ -3068,7 +3102,7 @@ const Tbl = {
   mount(root, eng, players, cb) {
     Object.assign(this, { eng, P: players, cb, geo: seatGeo(players.length), cards: new Map(), where: {}, stk: {}, zc: 0, banN: -1, banSeen: null, banAt: 0, infoJ: '', decoJ: '', kind: null });
     this.pills = h('.pills'); this.ban = h('.ban');
-    this.layer = h('.cards'); this.deco = h('.deco'); this.txt = h('.txtl'); this.stacks = h('.stacks'); this.chl = h('.chipsl'); this.tw = {}; this.cn = null; this.fxl = h('.fxl');
+    this.layer = h('.cards'); this.deco = h('.deco'); this.txt = h('.txtl'); this.stacks = h('.stacks'); this.chl = h('.chipsl'); this.tw = {}; this.cn = null; this.fxl = h('.fxl'); this.callEl = h('.calll');
     this.felt = h('.felt', h('.felt-line'));
     this.seats = players.map((p, i) => {
       const g = this.geo[i];
@@ -3080,7 +3114,7 @@ const Tbl = {
       h('.bar', h('.bar-l', h('button.ib.end', { type: 'button', onclick: cb.end, title: tx(bi('End the game', 'Eindig die spel')) }, '✕'), h('.bar-t', h('.ttl', T(cb.title)), this.pills)),
         this.ban,
         h('.bar-r', h('button.ib', { type: 'button', onclick: cb.how }, T(bi('Rules', 'Reëls'))), h('button.ib', { type: 'button', onclick: cb.settings }, T(bi('Settings', 'Instellings'))), h('.codechip', cb.code))),
-      this.felt, this.deco, this.stacks, this.chl, this.layer, this.txt, h('.seatsl', this.seats.map(s => [s.el, s.bet])), this.fxl);
+      this.felt, this.deco, this.stacks, this.chl, this.layer, this.txt, h('.seatsl', this.seats.map(s => [s.el, s.bet])), this.fxl, this.callEl);
   },
   dur(ms) { return ms * SPD(); },
   /* Where every card belongs right now. */
@@ -3181,7 +3215,7 @@ const Tbl = {
       el.classList.toggle('hi', hi.has(c)); el.classList.toggle('lo', hiOn && !hi.has(c) && t.up);
       this.fly(el, t); this.where[c] = t;
     }
-    this.stackSync(); this.chipSync(); this.seatSync(); this.barSync(); this.decoSync();
+    this.stackSync(); this.chipSync(); this.seatSync(); this.barSync(); this.decoSync(); this.callSync();
     Tens.set(e.tension(), $('#stage'), $('#stage'));
   },
   /* Decks and won piles are drawn as one thick stack with a count. */
@@ -3236,6 +3270,13 @@ const Tbl = {
       if (b) { const len = tx(b.x).length; this.ban.append(h('.ban-in' + (b.k ? '.' + b.k : '') + (len > 52 ? '.long' : ''), T(b.x))); }
     }
   },
+  /* A call in the middle of the screen: who says what, then whether it was right. L.call = { p, head, big, sub, k, cards } */
+  callSync() {
+    const c = this.eng.L.call || null, j = JSON.stringify([c, Cfg.lang]); if (j === this.callJ) return; this.callJ = j; this.callEl.textContent = ''; if (!c) return;
+    const i = this.P.findIndex(x => x.id === c.p), p = this.P[i];
+    this.callEl.append(h('.call' + (c.k ? '.' + c.k : ''), { style: p ? { '--c': SEATCOL[i % 8] } : null }, p ? h('span.av', p.e) : null,
+      h('.call-t', c.head ? h('.call-h', T(c.head)) : null, h('.call-b', T(c.big)), c.sub ? h('.call-s', T(c.sub)) : null), c.cards ? h('.call-c', c.cards.map(x => flatCard(x))) : null));
+  },
   decoSync() {
     const e = this.eng, kind = this.kind, L = e.L, PP = this.PP;
     const trumpCard = e.count('trump') > 0, dealer = e.count('row:dealer') > 0;
@@ -3261,9 +3302,10 @@ const Tbl = {
     return out;
   },
   /* Draws one tower. New chips fly in from a point and land one after the other. Returns how many landed. */
-  tower(key, n, x, y, cap, own, from) {
-    const old = this.tw[key] || {}, now = {}, W = 40, T = 6.4, fresh = [];
-    this.cols(n, cap, own).forEach(([d, k], c) => { for (let i = 0; i < k; i++) { const id = c + '.' + i; let e = old[id]; if (!e || e._d !== d) { e = svg(`<svg class="ch d${d}" viewBox="0 0 42 27"><path class="e" d="M1 11v6c0 5.5 9 9.5 20 9.5s20-4 20-9.5v-6z"/><path class="m" d="M8 18.2v6l5 1.5v-6zM29 19.7v6l5-1.5v-6zM18.5 20.4v6h5v-6z"/><ellipse class="e" cx="21" cy="11" rx="20" ry="10"/><ellipse class="r" cx="21" cy="11" rx="15.5" ry="7.4"/><ellipse class="c" cx="21" cy="11" rx="10" ry="4.6"/></svg>`); e._d = d; fresh.push([e, c, i]); } else delete old[id]; now[id] = e; e.style.left = x + c * W + 'px'; e.style.top = y - 27 - i * T + 'px'; e.style.zIndex = i; } });
+  /* room is the space for the whole tower. When the columns need more, they close up, each one in front of the one to its left. */
+  tower(key, n, x, y, cap, own, from, room) {
+    const cs_ = this.cols(n, cap, own), old = this.tw[key] || {}, now = {}, W = room && cs_.length > 1 ? Math.min(40, Math.max(8, (room - 42) / (cs_.length - 1))) : 40, T = 6.4, fresh = [];
+    cs_.forEach(([d, k], c) => { for (let i = 0; i < k; i++) { const id = c + '.' + i; let e = old[id]; if (!e || e._d !== d) { e = svg(`<svg class="ch d${d}" viewBox="0 0 42 27"><path class="e" d="M1 11v6c0 5.5 9 9.5 20 9.5s20-4 20-9.5v-6z"/><path class="m" d="M8 18.2v6l5 1.5v-6zM29 19.7v6l5-1.5v-6zM18.5 20.4v6h5v-6z"/><ellipse class="e" cx="21" cy="11" rx="20" ry="10"/><ellipse class="r" cx="21" cy="11" rx="15.5" ry="7.4"/><ellipse class="c" cx="21" cy="11" rx="10" ry="4.6"/></svg>`); e._d = d; fresh.push([e, c, i]); } else delete old[id]; now[id] = e; e.style.left = x + c * W + 'px'; e.style.top = y - 27 - i * T + 'px'; e.style.zIndex = c * 60 + i; } });
     for (const id in old) if (!Object.values(now).includes(old[id])) old[id].remove(); this.tw[key] = now;
     fresh.sort((a, b) => a[1] - b[1] || a[2] - b[2]); fresh.forEach(([e]) => this.chl.append(e));
     const k = this.dur(1); if (!from || !k) return;
@@ -3280,14 +3322,17 @@ const Tbl = {
     const j = JSON.stringify(now); if (j === this.cj && this.cn) return; this.cj = j; this.cn = now;
     const home = g => [g.x + (far ? 86 : 72), far ? g.fy + 65 : g.top ? 306 : 812], betAt = g => (far ? [g.x - 104, g.fy + (g.top ? 105 : -73)] : [g.x - 163, g.sy - 20]), potAt = far ? [CX + 90, CY + 40] : [1092, CY + 61], mid = a => [a[0] + 40, a[1] - 30];
     const gave = this.geo.filter((g, i) => (was.b[i] || 0) > now.b[i]).map(betAt), paid = this.geo.filter((g, i) => was.c[i] > now.c[i]).map(home);
+    /* Up to the widest hand of the next player in the row, or the edge of the table. */
+    const room = g => { const x = home(g)[0], nx = Math.min(1600, ...this.geo.filter(q => q.top === g.top && q.x > g.x).map(q => q.x)); return Math.max(64, (nx < 1600 ? nx - (far ? 180 : 172) : 1562) - x); };
     this.geo.forEach((g, i) => {
-      if (now.c[i] !== was.c[i]) this.tower('c' + i, now.c[i], ...home(g), 22, true, now.c[i] > (was.c[i] || 0) ? (was.c[i] == null ? [home(g)[0] + 40, home(g)[1] - 260] : was.p > now.p ? mid(potAt) : e.count('row:dealer') ? [CX, CY] : [home(g)[0] + 40, home(g)[1] - 200]) : null);
+      if (now.c[i] !== was.c[i]) this.tower('c' + i, now.c[i], ...home(g), 22, true, now.c[i] > (was.c[i] || 0) ? (was.c[i] == null ? [home(g)[0] + 40, home(g)[1] - 260] : was.p > now.p ? mid(potAt) : e.count('row:dealer') ? [CX, CY] : [home(g)[0] + 40, home(g)[1] - 200]) : null, room(g));
       if (now.b[i] !== (was.b[i] || 0)) this.tower('b' + i, now.b[i], ...betAt(g), 10, false, now.b[i] > (was.b[i] || 0) ? mid(home(g)) : null);
     });
     if (now.p !== was.p) this.tower('p', now.p, ...potAt, 18, false, now.p > was.p ? (gave[0] ? mid(gave[gave.length - 1]) : paid[0] ? mid(paid[0]) : [CX, CY]) : null);
   },
   /* Sound and the few effects that are more than a card moving. */
   fx(e) {
+    if (e.k === 'say') { Say.line(e.line); return; }
     Sfx.play(e.k);
     if (!SPD()) return;
     if (e.k === 'shuffle') setTimeout(() => this.riffle(), 30);
@@ -3344,6 +3389,7 @@ const Host = {
   clock: { now: () => Net.now(), sleep: ms => new Promise(r => setTimeout(r, ms)), after(ms, fn) { const t = setTimeout(fn, ms); return () => clearTimeout(t); } },
 
   boot() {
+    Say.load();
     applyCfg(); sprite();
     document.body.classList.add('host');
     document.body.append(h('#fit', h('#stage'), h('#modal'), h('#toast')));
@@ -3549,6 +3595,7 @@ const Host = {
       row(bi('Suit colours', 'Kaartkleure'), seg([['classic', bi('Red and black', 'Rooi en swart')], ['four', bi('Four colours', 'Vier kleure')]], Cfg.deck, v => saveCfg({ deck: v }))),
       row(bi('Sound', 'Klank'), seg([[true, bi('On', 'Aan')], [false, bi('Off', 'Af')]], Cfg.snd, v => { saveCfg({ snd: v }); if (v) Sfx.play('card'); })),
       row(bi('Next round starts', 'Volgende ronde begin'), seg([['tap', bi('When someone taps Next', 'Wanneer iemand Volgende tik')], ['auto', bi('By itself', 'Vanself')]], Cfg.adv, v => saveCfg({ adv: v }))),
+      row(bi('Voices', 'Stemme'), seg([[true, bi('On', 'Aan')], [false, bi('Off', 'Af')]], Cfg.voice, v => { saveCfg({ voice: v }); if (v) Say.line('a1'); })),
       row(bi('Suspense', 'Spanning'), seg([[true, bi('On', 'Aan')], [false, bi('Off', 'Af')]], Cfg.susp, v => { saveCfg({ susp: v }); if (v) Sfx.play('heart', 0.7); else Tens.set(0); })),
       this.game ? null : row(bi('Chips and wins', 'Skyfies en oorwinnings'), h('button.ib', { type: 'button', onclick: () => { Bank.reset(); Store.set('wins', {}); toast(bi('Chips and wins are back to the start.', 'Skyfies en oorwinnings is terug by die begin.')); this.mark(); } }, T(bi('Start the evening again', 'Begin die aand oor')))),
       this.game ? null : row(bi('Room code', 'Kamerkode'), h('button.ib', { type: 'button', onclick: () => { this.room(true); modal(null); this.lobby(); } }, T(bi('Make a new code', 'Maak ’n nuwe kode')))),
